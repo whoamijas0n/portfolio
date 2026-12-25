@@ -39,13 +39,27 @@ def run_viewport_simulation() -> bool:
         drawer_w = min(320, vw * 0.82, vw - 24)
         drawer_peek = vw - drawer_w
 
-        # Hero globe stage size
-        globe_cap = 380 if vw < 640 else (440 if vw < 1024 else 520)
-        globe_size = min(container_w if vw < 1024 else (container_w - 40) / 2, globe_cap)
+        # Hero full-viewport desktop (100dvh, min 680px) vs centered touch stage on mobile/tablet
+        is_desktop_hero = vw >= 1024
+        hero_h = max(680, vh) if is_desktop_hero else None
+        if is_desktop_hero:
+            globe_radius = max(250, min(440, min(hero_h * 0.455, vw * 0.34)))
+            globe_size = globe_radius * 2
+            hero_label = f"100dvh ({hero_h}px) | Globo 3D Ø{globe_size:.0f}px"
+        else:
+            stage_h = 340 if vw < 640 else 420
+            globe_radius = max(125, min(vw, stage_h) * 0.43)
+            globe_size = globe_radius * 2
+            hero_label = f"Stack fluido | Globo 3D Ø{globe_size:.0f}px"
 
-        # Manifesto fixed backdrop vs scroll fallback + Capacidades sticky vs touch selector
+        # Manifesto fixed backdrop vs scroll fallback + Capacidades 100dvh slide-timeline vs touch selector
         backdrop_mode = "fixed" if vw >= 1024 else "scroll (touch-safe)"
-        stack_mode = "Sticky sándwich" if vw >= 1024 else "Selector táctil 5 capas"
+        cap_stage_usable_h = max(620, vh) - 68 if vw >= 1024 else None
+        stack_mode = (
+            f"Diapositiva 100dvh ({cap_stage_usable_h}px útiles) + Iso 3D"
+            if vw >= 1024
+            else "Selector táctil 5 capas + Iso 3D"
+        )
 
         # Secondary project cards: 1 col (<768px), 2 cols (>=768px)
         proj_cols = 1 if vw < 768 else 2
@@ -57,16 +71,18 @@ def run_viewport_simulation() -> bool:
 
         ok = (
             container_w >= 280
-            and globe_size >= 260
+            and globe_size >= 250
             and proj_card_w >= 280
             and diploma_card_w >= 220
+            and (not is_desktop_hero or hero_h >= 680)
+            and (cap_stage_usable_h is None or cap_stage_usable_h >= 552)
             and (not is_mobile_nav or drawer_peek >= 24)
         )
         icon = "✓" if ok else "✗"
-        nav_label = f"Drawer {drawer_w:.0f}px (peek {drawer_peek:.0f}px)" if is_mobile_nav else "Top Nav inline"
+        nav_label = f"Drawer {drawer_w:.0f}px (peek {drawer_peek:.0f}px)" if is_mobile_nav else "Header flotante"
         print(
             f" {icon} [{dev['type'].upper():16}] {dev['name']} ({vw}x{vh}px)\n"
-            f"    - Header: {nav_label} | Globo: {globe_size:.0f}px | Enfoque: {backdrop_mode}\n"
+            f"    - Nav: {nav_label} | Hero: {hero_label} | Enfoque: {backdrop_mode}\n"
             f"    - Capacidades: {stack_mode} | Proyectos ({proj_cols} col): {proj_card_w:.0f}px | Diplomas ({diploma_cols} col): {diploma_card_w:.0f}px"
         )
         if not ok:

@@ -2,11 +2,13 @@
 name: Jason Caballero — Obsidian Dossier
 description: Identidad editorial-técnica en carbón mate, hueso y carmesí óxido para un portfolio de Red Team, Telecomunicaciones e Infraestructura.
 colors:
+  obsidian-abyss: "#070709"
   obsidian-canvas: "#0B0B0D"
   charcoal-surface: "#141417"
   graphite-elevated: "#1C1C21"
   slate-hairline: "#2A2A30"
   slate-hairline-strong: "#3D3D46"
+  slate-atmosphere: "#2D394B"
   oxblood-wash: "#211011"
   oxblood-border: "#5A201D"
   crimson-signal: "#C83228"
@@ -23,17 +25,19 @@ colors:
   status-verified: "#3D9A6D"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, system-ui, -apple-system, sans-serif"
-    fontSize: "clamp(2.75rem, 6vw, 5.25rem)"
-    fontWeight: 700
-    lineHeight: 0.98
-    letterSpacing: "-0.035em"
+    fontFamily: "Saira, Schibsted Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(2.85rem, 5.6vw, 5.35rem)"
+    fontWeight: 600
+    fontVariationSettings: "'wdth' 86"
+    lineHeight: 0.96
+    letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Schibsted Grotesk, system-ui, -apple-system, sans-serif"
+    fontFamily: "Saira, Schibsted Grotesk, system-ui, sans-serif"
     fontSize: "clamp(1.85rem, 3.2vw, 2.85rem)"
     fontWeight: 600
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    fontVariationSettings: "'wdth' 92"
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Schibsted Grotesk, system-ui, -apple-system, sans-serif"
     fontSize: "1.25rem"
@@ -83,29 +87,30 @@ spacing:
   section: "clamp(4.5rem, 9vw, 8rem)"
 components:
   button-primary:
-    backgroundColor: "{colors.crimson-signal}"
-    textColor: "{colors.bone-ink}"
+    backgroundColor: "{colors.bone-ink}"
+    textColor: "{colors.obsidian-canvas}"
+    accentChip: "{colors.crimson-signal}"
     typography: "{typography.body-sm}"
-    rounded: "{rounded.sm}"
-    padding: "12px 22px"
-    height: "44px"
+    rounded: "{rounded.full}"
+    padding: "6px 6px 6px 24px"
+    height: "48px"
   button-primary-hover:
-    backgroundColor: "{colors.crimson-hover}"
-    textColor: "{colors.bone-ink}"
+    backgroundColor: "#FFFFFF"
+    textColor: "{colors.obsidian-canvas}"
   button-secondary:
-    backgroundColor: "{colors.charcoal-surface}"
+    backgroundColor: "rgba(11, 11, 13, 0.48)"
     textColor: "{colors.bone-ink}"
     typography: "{typography.body-sm}"
-    rounded: "{rounded.sm}"
-    padding: "12px 20px"
-    height: "44px"
+    rounded: "{rounded.full}"
+    padding: "0px 22px"
+    height: "48px"
   button-secondary-hover:
-    backgroundColor: "{colors.graphite-elevated}"
+    backgroundColor: "rgba(243, 239, 234, 0.08)"
     textColor: "{colors.bone-ink}"
   header-bar:
-    backgroundColor: "{colors.obsidian-canvas}"
+    backgroundColor: "transparent (sobre Hero) / rgba(11, 11, 13, 0.90) al scroll"
     textColor: "{colors.bone-ink}"
-    height: "64px"
+    height: "68px"
     padding: "0px 24px"
   project-card:
     backgroundColor: "{colors.charcoal-surface}"
@@ -178,14 +183,15 @@ Paleta construida sobre **negro carbón mate, grafito arquitectónico, hueso cá
 
 ## Typography
 
-Sistema estricto de **2 familias tipográficas** cargadas mediante un único `<link>` en `<head>` con `display=swap` (prohibido usar `@import` dentro de CSS y prohibido cargar una tercera fuente decorativa como `Share Tech Mono`).
+Sistema estricto de **3 roles tipográficos intencionales** cargados mediante un único `<link>` en `<head>` con `display=swap` (prohibido usar `@import` dentro de CSS):
 
-1. **Primaria (Display + UI + Cuerpo): `Schibsted Grotesk`** (pesos `400`, `500`, `600`, `700`).
-   - Neo-grotesca editorial-industrial (Bakken & Bæck). En tamaños grandes (`display` y `headline`) funciona como arquitectura visual gracias a su tracking negativo (`-0.035em` / `-0.025em`) y `line-height` compacto (`0.98`–`1.08`).
-   - En cuerpo (`16px` / `1.65`) ofrece lectura descansada con ancho máximo estricto de `62ch`–`72ch` (siempre `< 80ch`).
-2. **Técnica (Datos reales): `JetBrains Mono`** (pesos `400`, `500`, `font-variant-numeric: tabular-nums`).
-   - Reservada **exclusivamente** para datos técnicos auténticos: puertos, CIDR/VLANs, IDs de Credly, fechas tabulares (`2024–2025`), stacks técnicos en etiquetas sobrias y salidas del Inspector Técnico.
-   - **Prohibido** usarla para párrafos, botones principales, placeholders de formulario o etiquetas decorativas encima de cada título.
+1. **Display industrial (Titulares de impacto y encabezados de sección): `Saira` Variable (`wdth` 86–92, `wght` 500–700).**
+   - Aporta el carácter mecánico-editorial y condensado inspirado en *BT Steinhart* (`unitedcarriers.com`) con trazos ligeramente angulares, `line-height` compacto (`0.96`–`1.06`) y `letter-spacing` controlado (`-0.025em`, nunca más cerrado que `-0.04em`).
+2. **UI y Cuerpo (Subtítulos, párrafos, navegación, botones): `Schibsted Grotesk`** (pesos `400`, `500`, `600`, `700`).
+   - Neo-grotesca editorial-industrial de lectura descansada en cuerpo (`16px` / `1.65`) con ancho máximo estricto de `48ch`–`72ch` (siempre `< 80ch`) y `text-wrap: pretty`.
+3. **Técnica (Datos reales): `JetBrains Mono`** (pesos `400`, `500`, `font-variant-numeric: tabular-nums`).
+   - Reservada **exclusivamente** para datos técnicos auténticos: coordenadas del globo, códigos IXP, puertos, CIDR/VLANs, IDs de Credly, fechas tabulares (`2024–2025`), stacks técnicos en etiquetas sobrias y salidas del Inspector Técnico.
+   - **Prohibido** usarla para párrafos, botones principales, placeholders de formulario o kickers/eyebrows decorativos encima de los encabezados.
 
 **Reglas tipográficas obligatorias:**
 - **Sentence case siempre** en titulares, navegación, botones y filtros ("Ver proyectos", "Descargar CV", "Experiencia", "Certificaciones"). Nada de `ALL CAPS` con tracking exagerado como muletilla.
@@ -200,11 +206,11 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 
 ```text
 +-------------------------------------------------------------------+
-| Header sticky (64px)   Jason Caballero     Proyectos ... [CV]     |
+| Header flotante (68px)  transparente en Hero -> #0B0B0D al scroll |
 +-------------------------------------------------------------------+
-| Hero asimétrico (12 cols — inspirado en United Carriers)          |
-| [6 cols: Titular + propuesta + CTAs] [6 cols: Globo de red 3D     |
-|                                       interactivo + pausa WCAG]   |
+| Hero Full-Viewport 100dvh en PC (inspirado en United Carriers)    |
+| [Canvas WebGL2 full-bleed: Globo 3D Fresnel en rotación continua] |
+| [Izquierda: Titular Saira + firma + CTAs + línea sutil + prueba]  |
 +-------------------------------------------------------------------+
 | Franja Puente Editorial (inspirada en Spade)                      |
 | [Declaración técnica de 2-3 líneas con revelado progresivo scroll]|
@@ -212,9 +218,9 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 | Banda Proyectos (oscuro #0B0B0D — estable y sobria)               |
 | [Caso destacado 12 cols: DragonFly] + [Grilla modular 2 cols]     |
 +-------------------------------------------------------------------+
-| Banda Capacidades — Stack Sándwich Sticky (Griffin + Spade)       |
-| [5 cols: Capas 01–05 scroll + salto] [7 cols sticky: 5 placas     |
-|                                       apilables + instrumentos]   |
+| Banda Capacidades — Diapositiva Timeline 100dvh (Griffin)         |
+| [Izq: Riel vertical acoplable 01–05] [Der: Pila isométrica 3D +   |
+|                                       grilla de puntos y callouts]|
 | [Franja inferior: Matriz estática de herramientas base]           |
 +-------------------------------------------------------------------+
 | Banda Perfil y Experiencia (oscuro #0B0B0D)                       |
@@ -246,9 +252,9 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 
 **Movimiento y microinteracciones (presupuesto estricto — Dirección 1 «Arquitectura Viva»):**
 - **Tres momentos vivos con enfoque espacial separado** (Proyectos, Credenciales y Contacto permanecen serenos para dar contraste):
-  1. **Globo interactivo de red en el Hero** (United Carriers): Canvas 2D ortográfico propio (0 dependencias), rotación automática continua (desacelerada suavemente en `prefers-reduced-motion`), 12 arcos carmesí globales anclados en Usulután (`13.34°N, 88.44°W`), arrastre con inercia (`touch-action: pan-y` en móvil) y pausa automática fuera de viewport (`IntersectionObserver`).
+  1. **Globo interactivo de red 3D en el Hero** (United Carriers): Motor propio **WebGL2 + Shaders GLSL** sin dependencias (con fallback Canvas 2D automático), ~8,200 puntos continentales de alta precisión, iluminación atmosférica Fresnel (carmesí/oxblood + contraluz pizarra fría), anillos orbitales, 15 arcos geodésicos luminosos anclados en Usulután (`13.34°N, 88.44°W`), rotación automática continua (desacelerada suavemente en `prefers-reduced-motion`), paralaje con física de resorte, arrastre inercial (`touch-action: pan-y` en móvil) y pausa total fuera de viewport (`IntersectionObserver`).
   2. **Revelado progresivo de texto al scroll sobre fondo fijo** (Spade): 1 sola franja puente editorial entre Hero y Proyectos con fotografía arquitectónica oscura (`img/infra-backdrop.webp`), `background-attachment: fixed` en desktop y `scroll` táctil seguro en móvil/tablet.
-  3. **Stack "sándwich" sticky de 5 capas en Capacidades** (Griffin + Spade): placas físicas que se apilan al bajar y se retiran al subir, sincronizadas con mini-instrumentos SVG y salto directo por teclado/clic, degradando a selector compacto en móvil (`< 1024px`).
+  3. **Diapositiva Timeline 100dvh + Pila Isométrica 3D en Capacidades** (Griffin): escenario unificado `position: sticky` de pantalla completa (`560dvh` de pista con mesetas de lectura) con riel vertical acoplable (pasos completados arriba, activo al centro, pendientes abajo), 5 placas arquitectónicas SVG isométricas 30° en orden top-down (`Red Team` → `Hardware`) con callouts vectoriales en codo, `view-timeline` nativo + fallback JS y modo táctil compacto en `< 1024px`.
 - **Curva estándar:** `cubic-bezier(0.23, 1, 0.32, 1)` (ease-out rápido y físico); duraciones `150ms`–`240ms` para controles UI, máximo `280ms` para `<dialog>`.
 - **Propiedades permitidas:** únicamente `transform` (`translate3d`/`scale`), `opacity` y cambios discretos de `border-color`/`background-color` (prohibido `transition: all` y prohibidas lecturas de layout en bucle de scroll).
 - **Gating obligatorio:** efectos de hover dentro de `@media (hover: hover) and (pointer: fine)`; soporte estricto para `@media (prefers-reduced-motion: reduce)` (globo estático arrastrable manualmente, texto puente a opacidad 1, cambio de capas sin desplazamientos).
@@ -269,15 +275,15 @@ Geometría controlada y austera (ni brutalismo de `0px` rígido en todo, ni burb
 ## Components
 
 ### Header arquitectónico (`<header>`)
-- Fijo/sticky arriba (`height: 64px`), fondo `obsidian-canvas` (`rgba(11, 11, 13, 0.92)`), borde inferior `1px solid #2A2A30`.
-- Izquierda: marca tipográfica limpia (`Jason Caballero`) en `Schibsted Grotesk` 600.
-- Centro/Derecha: 5 enlaces sobrios en sentence case (`Proyectos`, `Capacidades`, `Experiencia`, `Credenciales`, `Contacto`) + botón secundario `Descargar CV`.
-- Móvil (`< 768px`): botón de menú con `aria-expanded` que abre un panel/dialog accesible a pantalla limpia (se elimina la barra dock inferior).
+- Flotante fijo arriba (`height: 68px`), transparente sobre el Hero full-viewport (`100dvh`) y transicionando limpiamente a `rgba(11, 11, 13, 0.90)` con borde `1px solid #2A2A30` al salir del tope (activado vía `IntersectionObserver` con sentinel, sin listeners de `scroll`).
+- Izquierda: marca tipográfica limpia (`Jason Caballero`) en `Saira` / `Schibsted Grotesk` 600.
+- Centro/Derecha: 5 enlaces sobrios en sentence case (`Proyectos`, `Capacidades`, `Experiencia`, `Credenciales`, `Contacto`) + botón cápsula secundario `Descargar CV`.
+- Móvil (`< 768px`): botón de menú con `aria-expanded` que abre un `<dialog>` drawer accesible con CSS Scroll Snap.
 
-### Botones (`button-primary`, `button-secondary`)
-- Altura mínima táctil `44px`, sin iconos redundantes ni flechas `→` pegadas a cada texto.
-- Primario: sólido `crimson-signal` (`#C83228`) con texto `bone-ink`; hover en `crimson-hover` (`#DF3E33`) sin `box-shadow` neón.
-- Secundario: `charcoal-surface` con borde `1px solid #2A2A30`; hover en `graphite-elevated` y borde `#3D3D46`.
+### Botones CTAs (`btn-hero-primary`, `btn-hero-secondary`)
+- En el Hero: cápsulas arquitectónicas (`rounded-full`, altura `48px`), estricto dúo Primario + Secundario, iconos SVG consistentes (`stroke-width: 1.5`) y feedback táctil `:active { transform: scale(0.97); }`.
+- Primario: superficie `bone-ink` (`#F3EFEA`) con texto `obsidian-canvas` (`#0B0B0D`) y chip circular concéntrico `crimson-signal` (`#C83228`) con flecha cinética GPU (`180ms cubic-bezier(0.23, 1, 0.32, 1)`).
+- Secundario: cápsula translúcida con borde `1px solid rgba(243, 239, 234, 0.24)` sobre el canvas oscuro; hover con realce sutil de borde y superficie gated en `@media (hover: hover) and (pointer: fine)`.
 - Foco visible universal: `outline: 2px solid #E06B62; outline-offset: 2px;` en `:focus-visible`.
 
 ### Tarjetas de proyecto (Caso destacado + Grilla modular)
@@ -285,11 +291,11 @@ Geometría controlada y austera (ni brutalismo de `0px` rígido en todo, ni burb
 - **Resto de proyectos (Soranin, REI Hub, ServoPipe, FiExpress, HandTalk):** grilla limpia de 2 columnas en desktop (`1` en móvil), misma familia cromática carbón + borde `1px`, etiqueta de categoría discreta (sin 6 colores distintos) y reconocimiento integrado con sobriedad ("2.º lugar FLIA UGB").
 - **Filtros:** botones segmentados con estado activo `oxblood-wash` + `oxblood-border` y `aria-pressed`.
 
-### Inspector Técnico — Stack "Sándwich" Sticky (Artefacto firma — Griffin + Spade)
-- Evoluciona los tabs planos a una experiencia narrativa de **5 capas reales de infraestructura** ordenadas de base física a seguridad: `01 Hardware e IoT` → `02 Telecomunicaciones Cisco` → `03 Virtualización Proxmox VE` → `04 Bases de Datos Relacionales` → `05 Red Team y Defensa`.
-- **Desktop (`>= 1024px`):** columna izquierda (5 cols) con controles sticky de salto directo (`01–05`) y 5 bloques `<dl>` narrativos; columna derecha (7 cols, `position: sticky`) con las 5 placas apilables tipo sándwich (al bajar se posan unas sobre otras; al subir se retiran) integrando un mini-instrumento técnico SVG por capa.
-- **Móvil (`< 1024px`):** selector táctil compacto de 5 capas sin secuestrar el scroll vertical.
-- Debajo del bloque sándwich se conserva la cuadrícula estática y escaneable de herramientas base.
+### Inspector Técnico — Diapositiva Timeline 100dvh y Pila Isométrica 3D (Artefacto firma — Griffin)
+- Experiencia full-viewport (`100dvh`, con despeje de `68px` para el header fijo) que recorre las **5 capas reales de infraestructura en orden top-down (modelo OSI/arquitectura)**: `01 Red Team y Defensa` → `02 Bases de Datos` → `03 Virtualización Proxmox VE` → `04 Telecomunicaciones Cisco` → `05 Hardware e IoT`.
+- **Desktop (`>= 1024px`):** escenario dividido con hairline vertical. A la izquierda, un riel vertical continuo con progreso carmesí (`view-timeline`), portada inicial y acoplamiento dinámico (pasos completados arriba, capítulo activo con `<dl>` al centro y pendientes abajo mediante FLIP en WAAPI). A la derecha, lienzo técnico con grilla de puntos y 5 placas arquitectónicas SVG isométricas 30° con grosor 3D, oclusión natural y líneas guía (*callouts*) en codo para la capa activa.
+- **Móvil (`< 1024px`) y `prefers-reduced-motion`:** colapsa la pista de scroll en un inspector compacto con selector táctil horizontal (`44px`), diagrama isométrico sincronizado y leyenda legible sin secuestrar el scroll vertical.
+- Fuera del escenario `100dvh` (debajo) se conserva la cuadrícula estática y escaneable de 12 herramientas transversales.
 
 ### Banda de Credenciales y Premios (sobre `paper-surface`)
 - **Rutas Cisco / Credly:** tarjetas limpias sobre `paper-elevated` con insignia oficial sin glow, progreso numérico claro (`4 / 5 módulos` con barra sobria en `crimson-signal`), hash de verificación en `JetBrains Mono` y enlace directo a Credly.

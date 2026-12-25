@@ -27,7 +27,7 @@ class DOMCollector(HTMLParser):
         if self._stack:
             self._stack[-1]["children"].append(node)
         self.elements.append(node)
-        if tag not in {"meta", "link", "img", "input", "br", "hr", "source", "path", "line", "circle", "rect"}:
+        if tag not in {"meta", "link", "img", "input", "br", "hr", "source", "path", "line", "circle", "rect", "polygon", "polyline"}:
             self._stack.append(node)
 
     def handle_endtag(self, tag: str) -> None:
@@ -122,17 +122,28 @@ def test_html_and_metadata(index_path: str) -> None:
             assert href[1:] in by_id, f"FAIL: enlace {href} apunta a ID inexistente"
     print(f" [PASS] Header semántico y {len(header_nav_links)} anclas verificadas.")
 
-    # 1.5 Hero Interactive Network Globe + Scroll Manifesto with Fixed Backdrop
+    # 1.5 Hero Full-Viewport + Interactive 3D WebGL2 Globe + Scroll Manifesto
+    inicio = by_id.get("inicio")
+    header = by_id.get("site-header")
+    sentinel = by_id.get("header-sentinel")
     globe = by_id.get("network-globe")
+    globe_labels = by_id.get("network-globe-labels")
     manifesto = by_id.get("scroll-manifesto")
     enfoque = by_id.get("enfoque")
+    proof_div = [e for e in els if has_class(e, "hero-proof-divider") and has_ancestor(e, "section", "inicio")]
+    assert inicio and has_class(inicio, "hero-full-viewport"), "FAIL: #inicio debe declarar .hero-full-viewport"
+    assert header and sentinel, "FAIL: faltan #site-header y #header-sentinel para el header flotante"
     assert globe and globe["tag"] == "canvas", "FAIL: falta <canvas id='network-globe'>"
+    assert globe_labels and globe_labels["tag"] == "canvas", "FAIL: falta <canvas id='network-globe-labels'>"
     assert globe["attrs"].get("role") == "img" and globe["attrs"].get("aria-label"), "FAIL: canvas globo requiere role='img' y aria-label"
+    assert proof_div, "FAIL: falta bloque .hero-proof-divider con evidencia y enlaces bajo los CTAs"
+    assert by_id.get("globe-coords") is None, "FAIL: barra de coordenadas #globe-coords debía haberse eliminado"
     assert by_id.get("globe-toggle") is None, "FAIL: botón #globe-toggle debía haberse eliminado"
+    assert "Saira" in html, "FAIL: falta carga de fuente display Saira en <head>"
     assert manifesto is not None and enfoque is not None, "FAIL: falta bloque #enfoque / #scroll-manifesto"
     assert has_class(enfoque, "manifesto-backdrop"), "FAIL: #enfoque debe aplicar .manifesto-backdrop"
     assert os.path.exists("img/infra-backdrop.webp"), "FAIL: falta imagen img/infra-backdrop.webp"
-    print(" [PASS] Globo interactivo en Hero, caption sobrio y puente #enfoque con fondo fijo verificados.")
+    print(" [PASS] Hero 100dvh sin rail inferior, evidencia bajo CTAs, globo WebGL2 y puente #enfoque verificados.")
 
     # 1.6 Native <dialog> elements
     drawer = by_id.get("mobile-drawer")
@@ -158,14 +169,22 @@ def test_html_and_metadata(index_path: str) -> None:
         assert actual_num == expected_num, f"FAIL: filtro '{cat}' muestra {expected_num}, coinciden {actual_num}"
     print(" [PASS] Contadores de filtros de proyectos coinciden 100% con el DOM.")
 
-    # 1.8 5-Layer Sticky Sandwich Stack (Griffin + Spade)
+    # 1.8 Full-Viewport Slide-Timeline & 5-Layer Isometric Stack (Griffin)
     stack_steps = [e for e in els if "data-stack-step" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     stack_plates = [e for e in els if "data-stack-plate" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     stack_jumps = [e for e in els if has_class(e, "stack-jump-btn")]
+    mobile_jumps = [e for e in els if "data-mobile-jump" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
+    sentinels = [e for e in els if "data-cap-sentinel" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
+    rail_fill = by_id.get("cap-rail-fill")
+    cap_live = by_id.get("capabilities-live-status")
     assert len(stack_steps) == 5, f"FAIL: se esperaban 5 capítulos en #capacidades, hallados {len(stack_steps)}"
-    assert len(stack_plates) == 5, f"FAIL: se esperaban 5 placas en #stack-stage, halladas {len(stack_plates)}"
-    assert len(stack_jumps) == 5, f"FAIL: se esperaban 5 botones de salto rápido, hallados {len(stack_jumps)}"
-    print(" [PASS] Stack sándwich sticky (5 capítulos, 5 placas con SVG y 5 saltos rápidos) verificado.")
+    assert len(stack_plates) == 5, f"FAIL: se esperaban 5 placas isométricas en #stack-stage, halladas {len(stack_plates)}"
+    assert len(stack_jumps) == 5, f"FAIL: se esperaban 5 nodos de riel en #capacidades, hallados {len(stack_jumps)}"
+    assert len(mobile_jumps) == 5, f"FAIL: se esperaban 5 botones táctiles móviles en #capacidades, hallados {len(mobile_jumps)}"
+    assert len(sentinels) == 6, f"FAIL: se esperaban 6 centinelas (Portada + 5 capas), hallados {len(sentinels)}"
+    assert rail_fill is not None, "FAIL: falta #cap-rail-fill para progreso del riel vertical"
+    assert cap_live and cap_live["attrs"].get("aria-live") == "polite", "FAIL: falta #capabilities-live-status con aria-live='polite'"
+    print(" [PASS] Diapositiva timeline 100dvh (Portada + 5 capas, 5 placas isométricas 3D, riel y centinelas) verificada.")
 
     # 1.9 Portrait relocated to Profile & Experience + Images verification
     images = [e for e in els if e["tag"] == "img"]
@@ -213,13 +232,23 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
 
     for required in (
         "@theme",
+        "--font-display",
         "prefers-reduced-motion",
         "@starting-style",
         "allow-discrete",
         "overscroll-behavior: contain",
         ":user-invalid",
         "hover: hover",
-        ".stack-plate",
+        ".hero-full-viewport",
+        ".hero-proof-divider",
+        ".site-header",
+        ".btn-hero-primary",
+        ".btn-hero-secondary",
+        ".capabilities-stage",
+        ".iso-plate",
+        ".iso-callouts",
+        "view-timeline",
+        "animation-range",
         ".reveal-word",
         ".globe-canvas",
         ".manifesto-backdrop",
@@ -232,9 +261,14 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
     assert "cyber-cursor" not in js, "FAIL: residuo de cursor falso en js/main.js"
     assert "closedBy" in js, "FAIL: falta fallback JS de <dialog closedby>"
     assert "IntersectionObserver" in js, "FAIL: falta IntersectionObserver en js/main.js"
+    assert "initCapabilitiesTimeline" in js, "FAIL: falta initCapabilitiesTimeline en js/main.js"
+    assert "animation-timeline: view()" in js, "FAIL: falta detección feature-check de animation-timeline en js/main.js"
+    assert "webgl2" in globe_js, "FAIL: el globo debe renderizar mediante WebGL2"
+    assert "webglcontextlost" in globe_js, "FAIL: el globo debe manejar webglcontextlost con fallback"
+    assert "visibilitychange" in globe_js, "FAIL: el globo debe pausar en pestañas inactivas"
     assert "IntersectionObserver" in globe_js, "FAIL: el globo debe pausar renderizado fuera de pantalla"
     assert "prefers-reduced-motion" in globe_js, "FAIL: el globo debe respetar prefers-reduced-motion"
-    print(f" [PASS] css/app.css ({css_size_kb:.1f} KB), js/globe.js y js/main.js verificados.")
+    print(f" [PASS] css/app.css ({css_size_kb:.1f} KB), js/globe.js (WebGL2 + fallback) y js/main.js verificados.")
 
 
 if __name__ == "__main__":
