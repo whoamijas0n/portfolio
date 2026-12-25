@@ -1,162 +1,249 @@
 #!/usr/bin/env python3
 """
-Test Suite de Responsividad - Portfolio Jason Caballero
-Valida arquitectura responsive, meta-viewport, queries de medios,
-accesibilidad de elementos interactivos y ergonomía multitáctil.
+Test Suite de Calidad, Semántica, Accesibilidad y Rendimiento (stdlib puro)
+Portfolio Jason Caballero — Obsidian Dossier (Dirección 1: Arquitectura Viva)
 """
 
+from html.parser import HTMLParser
+import json
 import os
-import re
 import sys
-from bs4 import BeautifulSoup
 
-def test_html_structure(index_path):
-    print("=" * 60)
-    print("1. PROBANDO ESTRUCTURA HTML Y VIEWPORT")
-    print("=" * 60)
-    
-    with open(index_path, 'r', encoding='utf-8') as f:
+
+class DOMCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.elements: list[dict] = []
+        self._stack: list[dict] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        node = {
+            "tag": tag,
+            "attrs": {k: ("" if v is None else v) for k, v in attrs},
+            "text": "",
+            "children": [],
+            "parent": self._stack[-1] if self._stack else None,
+        }
+        if self._stack:
+            self._stack[-1]["children"].append(node)
+        self.elements.append(node)
+        if tag not in {"meta", "link", "img", "input", "br", "hr", "source", "path", "line", "circle", "rect"}:
+            self._stack.append(node)
+
+    def handle_endtag(self, tag: str) -> None:
+        for i in range(len(self._stack) - 1, -1, -1):
+            if self._stack[i]["tag"] == tag:
+                del self._stack[i:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if self._stack:
+            self._stack[-1]["text"] += data
+
+
+def has_class(node: dict, cls: str) -> bool:
+    return cls in node["attrs"].get("class", "").split()
+
+
+def full_text(node: dict) -> str:
+    return node["text"] + "".join(full_text(c) for c in node["children"])
+
+
+def has_ancestor(node: dict, tag: str, node_id: str | None = None) -> bool:
+    cur = node.get("parent")
+    while cur:
+        if cur["tag"] == tag and (node_id is None or cur["attrs"].get("id") == node_id):
+            return True
+        cur = cur.get("parent")
+    return False
+
+
+def test_html_and_metadata(index_path: str) -> None:
+    print("=" * 68)
+    print("1. ESTRUCTURA HTML5, METADATOS SEO Y ACCESIBILIDAD")
+    print("=" * 68)
+
+    with open(index_path, "r", encoding="utf-8") as f:
         html = f.read()
-    
-    soup = BeautifulSoup(html, 'html.parser')
-    
-    # 1.1 Viewport tag
-    viewport = soup.find('meta', attrs={'name': 'viewport'})
-    assert viewport is not None, "FAIL: meta viewport no encontrado"
-    content = viewport.get('content', '')
-    assert 'width=device-width' in content, "FAIL: width=device-width no presente en viewport"
-    assert 'initial-scale=1.0' in content, "FAIL: initial-scale=1.0 no presente en viewport"
-    assert 'viewport-fit=cover' in content, "FAIL: viewport-fit=cover no presente (requerido para notches en iOS/Android)"
-    print(" [PASS] Meta viewport correcto con viewport-fit=cover para dispositivos con notch/pantallas curvas.")
 
-    # 1.2 Sections IDs and Nav Mappings
-    nav = soup.find('nav')
-    assert nav is not None, "FAIL: nav no encontrado"
-    nav_links = nav.find_all('a', href=True)
-    assert len(nav_links) >= 7, f"FAIL: Se esperaban al menos 7 enlaces en nav, encontrados {len(nav_links)}"
-    
-    print(f" [PASS] Encontrados {len(nav_links)} enlaces en la barra de navegación flotante.")
-    
-    for link in nav_links:
-        href = link['href']
-        if href.startswith('#'):
-            target_id = href[1:]
-            target_el = soup.find(id=target_id)
-            assert target_el is not None, f"FAIL: El enlace de nav {href} apunta a #{target_id} pero no existe en el DOM!"
-            print(f"   ✓ Enlace {href} -> <{target_el.name} id='{target_id}'> verificado con éxito.")
+    dom = DOMCollector()
+    dom.feed(html)
+    els = dom.elements
+    id_list = [e["attrs"]["id"] for e in els if "id" in e["attrs"]]
+    dups = sorted({i for i in id_list if id_list.count(i) > 1})
+    assert not dups, f"FAIL: IDs duplicados en DOM: {dups}"
+    by_id = {e["attrs"]["id"]: e for e in els if "id" in e["attrs"]}
 
-    # 1.3 Images responsive attributes
-    images = soup.find_all('img')
-    print(f" [PASS] Verificando {len(images)} imágenes en el documento...")
-    for idx, img in enumerate(images):
-        src = img.get('src', '')
-        alt = img.get('alt', '')
-        assert alt, f"FAIL: Imagen {src} no tiene atributo alt descriptivo"
-    print(" [PASS] Todas las imágenes tienen textos alt válidos.")
+    # 1.1 Viewport & lang
+    html_nodes = [e for e in els if e["tag"] == "html"]
+    assert html_nodes and html_nodes[0]["attrs"].get("lang") == "es", "FAIL: <html lang='es'> faltante"
+    viewports = [e for e in els if e["tag"] == "meta" and e["attrs"].get("name") == "viewport"]
+    assert viewports, "FAIL: meta viewport no encontrado"
+    vp_content = viewports[0]["attrs"].get("content", "")
+    for token in ("width=device-width", "initial-scale=1.0", "viewport-fit=cover"):
+        assert token in vp_content, f"FAIL: '{token}' faltante en meta viewport"
+    assert "user-scalable=no" not in vp_content, "FAIL: user-scalable=no deshabilita zoom"
+    print(" [PASS] Viewport y lang='es' correctos.")
 
-    # 1.4 Form inputs size
-    inputs = soup.find_all(['input', 'textarea', 'button'])
-    print(f" [PASS] Verificando {len(inputs)} controles de formulario e interactivos...")
-    form = soup.find('form', id='contact-form')
-    assert form is not None, "FAIL: Formulario #contact-form no encontrado"
-    submit_btn = form.find('button', attrs={'type': 'submit'})
-    assert submit_btn is not None, "FAIL: Botón submit no encontrado en contact-form"
-    print(" [PASS] Formulario de contacto con submit button verificado.")
+    # 1.2 No legacy CDNs
+    assert "cdn.tailwindcss.com" not in html, "FAIL: cdn.tailwindcss.com sigue presente"
+    assert "font-awesome" not in html, "FAIL: FontAwesome CDN sigue presente"
+    assert "devicon" not in html, "FAIL: Devicon CDN sigue presente"
+    assert any(
+        e["tag"] == "link" and e["attrs"].get("rel") == "stylesheet" and e["attrs"].get("href") == "css/app.css"
+        for e in els
+    ), "FAIL: falta <link rel='stylesheet' href='css/app.css'>"
+    print(" [PASS] Sin Play CDN ni icon-fonts externos; usa css/app.css compilado.")
 
-    return True
+    # 1.3 SEO, Open Graph, Twitter Cards & JSON-LD
+    assert any(e["tag"] == "link" and e["attrs"].get("rel") == "canonical" for e in els), "FAIL: falta canonical"
+    for prop in ("og:title", "og:description", "og:image", "og:url", "og:type"):
+        assert any(e["tag"] == "meta" and e["attrs"].get("property") == prop for e in els), f"FAIL: falta {prop}"
+    assert any(e["tag"] == "meta" and e["attrs"].get("name") == "twitter:card" for e in els), "FAIL: falta twitter:card"
+    ld_scripts = [e for e in els if e["tag"] == "script" and e["attrs"].get("type") == "application/ld+json"]
+    assert ld_scripts, "FAIL: falta JSON-LD"
+    parsed_ld = json.loads(ld_scripts[0]["text"])
+    assert parsed_ld.get("@type") == "Person", "FAIL: JSON-LD debe declarar @type Person"
+    print(" [PASS] Metadatos canonical, Open Graph, Twitter Card y JSON-LD válidos.")
 
-def test_css_responsive_rules(css_path):
-    print("\n" + "=" * 60)
-    print("2. PROBANDO REGLAS CSS Y CONSULTAS DE MEDIOS (MEDIA QUERIES)")
-    print("=" * 60)
+    # 1.4 Landmarks, Header Navigation & Anchor Targets
+    for landmark in ("header", "main", "footer"):
+        assert any(e["tag"] == landmark for e in els), f"FAIL: falta <{landmark}>"
+    assert any(e["tag"] == "a" and has_class(e, "skip-link") for e in els), "FAIL: falta skip-link"
 
-    with open(css_path, 'r', encoding='utf-8') as f:
-        css = f.read()
-
-    # 2.1 Media query checks
-    expected_queries = [
-        r'@media[^{]+hover:\s*none',
-        r'@media[^{]+max-width:\s*(?:768|767)px',
-        r'@media[^{]+max-width:\s*640px',
-        r'@media[^{]+max-width:\s*(?:480|479)px',
-        r'@media[^{]+max-width:\s*(?:360|359)px',
-        r'@media[^{]+orientation:\s*landscape',
-        r'@media[^{]+min-width:\s*1536px'
+    header_nav_links = [
+        e for e in els
+        if e["tag"] == "a" and "href" in e["attrs"] and has_ancestor(e, "nav") and has_ancestor(e, "header")
     ]
+    assert len(header_nav_links) >= 5, f"FAIL: se esperaban >=5 enlaces en header nav, hallados {len(header_nav_links)}"
+    for link in header_nav_links:
+        href = link["attrs"]["href"]
+        if href.startswith("#"):
+            assert href[1:] in by_id, f"FAIL: enlace {href} apunta a ID inexistente"
+    print(f" [PASS] Header semántico y {len(header_nav_links)} anclas verificadas.")
 
-    for q in expected_queries:
-        match = re.search(q, css)
-        assert match is not None, f"FAIL: Media query {q} no encontrada en {css_path}"
-        print(f" [PASS] Breakpoint detectado: {q}")
+    # 1.5 Hero Interactive Network Globe + Scroll Manifesto with Fixed Backdrop
+    globe = by_id.get("network-globe")
+    manifesto = by_id.get("scroll-manifesto")
+    enfoque = by_id.get("enfoque")
+    assert globe and globe["tag"] == "canvas", "FAIL: falta <canvas id='network-globe'>"
+    assert globe["attrs"].get("role") == "img" and globe["attrs"].get("aria-label"), "FAIL: canvas globo requiere role='img' y aria-label"
+    assert by_id.get("globe-toggle") is None, "FAIL: botón #globe-toggle debía haberse eliminado"
+    assert manifesto is not None and enfoque is not None, "FAIL: falta bloque #enfoque / #scroll-manifesto"
+    assert has_class(enfoque, "manifesto-backdrop"), "FAIL: #enfoque debe aplicar .manifesto-backdrop"
+    assert os.path.exists("img/infra-backdrop.webp"), "FAIL: falta imagen img/infra-backdrop.webp"
+    print(" [PASS] Globo interactivo en Hero, caption sobrio y puente #enfoque con fondo fijo verificados.")
 
-    # 2.2 Reset & Overflow containment
-    assert 'overflow-x: hidden' in css, "FAIL: overflow-x: hidden no presente en html/body"
-    assert 'scroll-behavior: smooth' in css, "FAIL: scroll-behavior: smooth no presente"
-    assert 'scroll-padding-top' in css, "FAIL: scroll-padding-top no presente para anclas"
-    assert 'overflow-x: clip' in css, "FAIL: overflow-x: clip no presente en secciones"
-    assert 'max-width: 100vw' in css, "FAIL: max-width: 100vw no presente"
-    print(" [PASS] Contención global de desbordamiento (overflow-x clip y max-width) verificada.")
+    # 1.6 Native <dialog> elements
+    drawer = by_id.get("mobile-drawer")
+    cert_dialog = by_id.get("certificate-dialog")
+    assert drawer and drawer["tag"] == "dialog", "FAIL: falta <dialog id='mobile-drawer'>"
+    assert cert_dialog and cert_dialog["tag"] == "dialog", "FAIL: falta <dialog id='certificate-dialog'>"
+    assert cert_dialog["attrs"].get("closedby") == "any", "FAIL: certificate-dialog debe declarar closedby='any'"
+    print(" [PASS] Diálogos nativos <dialog> (drawer móvil y visor HD) verificados.")
 
-    # 2.3 Floating navbar responsiveness
-    assert 'nav.fixed' in css, "FAIL: nav.fixed no definido"
-    assert 'env(safe-area-inset-bottom' in css, "FAIL: safe-area-inset-bottom no usado para nav o footer"
-    assert 'touch-action: manipulation' in css, "FAIL: touch-action: manipulation no configurado para toques rápidos"
-    assert '-webkit-tap-highlight-color: transparent' in css, "FAIL: tap-highlight transparente no configurado"
-    print(" [PASS] Ergonomía de barra flotante y soporte safe-area para iOS/Android verificado.")
+    # 1.7 Project filters accuracy
+    filter_btns = [e for e in els if e["tag"] == "button" and has_class(e, "project-filter-btn")]
+    project_cards = [e for e in els if e["tag"] == "article" and has_class(e, "project-card")]
+    assert len(project_cards) == 6, f"FAIL: se esperaban 6 proyectos, encontrados {len(project_cards)}"
+    for btn in filter_btns:
+        cat = btn["attrs"].get("data-filter")
+        spans = [c for c in btn["children"] if c["tag"] == "span"]
+        expected_num = int(full_text(spans[0]).strip())
+        actual_num = (
+            len(project_cards)
+            if cat == "all"
+            else sum(1 for c in project_cards if cat in c["attrs"].get("data-categories", "").split())
+        )
+        assert actual_num == expected_num, f"FAIL: filtro '{cat}' muestra {expected_num}, coinciden {actual_num}"
+    print(" [PASS] Contadores de filtros de proyectos coinciden 100% con el DOM.")
 
-    # 2.4 iOS Auto-zoom prevention on inputs
-    assert 'font-size: 16px' in css, "FAIL: .cyber-input debe tener font-size: 16px para evitar auto-zoom en iOS Safari"
-    print(" [PASS] Prevención de auto-zoom en iOS Safari (input >= 16px) verificada.")
+    # 1.8 5-Layer Sticky Sandwich Stack (Griffin + Spade)
+    stack_steps = [e for e in els if "data-stack-step" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
+    stack_plates = [e for e in els if "data-stack-plate" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
+    stack_jumps = [e for e in els if has_class(e, "stack-jump-btn")]
+    assert len(stack_steps) == 5, f"FAIL: se esperaban 5 capítulos en #capacidades, hallados {len(stack_steps)}"
+    assert len(stack_plates) == 5, f"FAIL: se esperaban 5 placas en #stack-stage, halladas {len(stack_plates)}"
+    assert len(stack_jumps) == 5, f"FAIL: se esperaban 5 botones de salto rápido, hallados {len(stack_jumps)}"
+    print(" [PASS] Stack sándwich sticky (5 capítulos, 5 placas con SVG y 5 saltos rápidos) verificado.")
 
-    # 2.5 Modal diploma responsiveness
-    assert '#certificate-modal' in css, "FAIL: Reglas de #certificate-modal no encontradas"
-    assert 'max-height: calc(100vh' in css, "FAIL: Altura máxima responsive para modal no encontrada"
-    print(" [PASS] Adaptabilidad del modal de certificados en pantallas pequeñas verificada.")
+    # 1.9 Portrait relocated to Profile & Experience + Images verification
+    images = [e for e in els if e["tag"] == "img"]
+    assert len(images) >= 20, f"FAIL: pocas imágenes detectadas ({len(images)})"
+    portrait_imgs = [e for e in images if e["attrs"].get("src") == "img/jason.webp"]
+    assert portrait_imgs and has_ancestor(portrait_imgs[0], "section", "experiencia"), (
+        "FAIL: el retrato img/jason.webp debe vivir dentro de section#experiencia"
+    )
+    for img in images:
+        src = img["attrs"].get("src", "")
+        assert src and os.path.exists(src), f"FAIL: recurso de imagen inexistente: {src}"
+        assert img["attrs"].get("alt"), f"FAIL: falta alt descriptivo en {src}"
+        assert img["attrs"].get("width") and img["attrs"].get("height"), f"FAIL: faltan width/height en {src}"
+    print(f" [PASS] {len(images)} imágenes verificadas y retrato confirmado en #experiencia.")
 
-    return True
+    # 1.10 Accessible Contact Form
+    assert "contact-form" in by_id, "FAIL: falta #contact-form"
+    labels_for = {e["attrs"].get("for") for e in els if e["tag"] == "label" and has_ancestor(e, "form", "contact-form")}
+    fields = [e for e in els if e["tag"] in {"input", "textarea"} and has_ancestor(e, "form", "contact-form")]
+    assert len(fields) == 3, f"FAIL: se esperaban 3 campos de formulario, hallados {len(fields)}"
+    for field in fields:
+        fid = field["attrs"].get("id")
+        err_id = field["attrs"].get("data-error")
+        assert fid in labels_for, f"FAIL: campo {fid} sin <label for>"
+        assert err_id and err_id in by_id, f"FAIL: mensaje de error #{err_id} faltante"
+    print(" [PASS] Formulario Formspree con labels explícitos y mensajes de error vinculados.")
 
-def test_js_responsive_logic(js_path):
-    print("\n" + "=" * 60)
-    print("3. PROBANDO LÓGICA JAVASCRIPT RESPONSIVA")
-    print("=" * 60)
 
-    with open(js_path, 'r', encoding='utf-8') as f:
+def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, globe_js_path: str) -> None:
+    print("\n" + "=" * 68)
+    print("2. CSS COMPILADO (TAILWIND V4), MOVIMIENTO Y VANILLA JS")
+    print("=" * 68)
+
+    assert os.path.exists(compiled_css_path), "FAIL: css/app.css no compilado"
+    assert os.path.exists(globe_js_path), "FAIL: js/globe.js no encontrado"
+    css_size_kb = os.path.getsize(compiled_css_path) / 1024
+    assert css_size_kb < 60, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
+
+    with open(input_css_path, "r", encoding="utf-8") as f:
+        input_css = f.read()
+    with open(js_path, "r", encoding="utf-8") as f:
         js = f.read()
+    with open(globe_js_path, "r", encoding="utf-8") as f:
+        globe_js = f.read()
 
-    # 3.1 Cursor fine-pointer guard
-    assert 'isFinePointer' in js or 'pointer: fine' in js, "FAIL: Cursor trail debe estar condicionado a pointer: fine"
-    print(" [PASS] Cursor personalizado desactivado en dispositivos táctiles para optimizar rendimiento.")
+    for required in (
+        "@theme",
+        "prefers-reduced-motion",
+        "@starting-style",
+        "allow-discrete",
+        "overscroll-behavior: contain",
+        ":user-invalid",
+        "hover: hover",
+        ".stack-plate",
+        ".reveal-word",
+        ".globe-canvas",
+        ".manifesto-backdrop",
+        "background-attachment: fixed",
+    ):
+        assert required in input_css, f"FAIL: falta regla moderna '{required}' en css/input.css"
 
-    # 3.2 Active nav includes footer
-    assert 'footer[id]' in js or 'footer#contacto' in js or 'section[id], footer[id]' in js, "FAIL: El observador de navegación debe incluir el footer#contacto"
-    print(" [PASS] Observador de scroll incluye <footer id='contacto'>.")
+    assert "transition: all" not in input_css, "FAIL: prohibido usar transition: all"
+    assert "alert(" not in js, "FAIL: prohibido usar window.alert() en js/main.js"
+    assert "cyber-cursor" not in js, "FAIL: residuo de cursor falso en js/main.js"
+    assert "closedBy" in js, "FAIL: falta fallback JS de <dialog closedby>"
+    assert "IntersectionObserver" in js, "FAIL: falta IntersectionObserver en js/main.js"
+    assert "IntersectionObserver" in globe_js, "FAIL: el globo debe pausar renderizado fuera de pantalla"
+    assert "prefers-reduced-motion" in globe_js, "FAIL: el globo debe respetar prefers-reduced-motion"
+    print(f" [PASS] css/app.css ({css_size_kb:.1f} KB), js/globe.js y js/main.js verificados.")
 
-    # 3.3 Touch swipe carousel
-    assert 'touchstart' in js and 'touchend' in js, "FAIL: Eventos de swipe táctil (touchstart/touchend) no encontrados en carrusel"
-    print(" [PASS] Gestos táctiles de deslizamiento (swipe horizontal) soportados en carrusel de premios.")
 
-    # 3.4 Terminal tab loading
-    assert 'loadTerminalTab' in js, "FAIL: loadTerminalTab no encontrado"
-    print(" [PASS] Terminal interactiva responsive implementada con carga dinámica de pestañas.")
-
-    return True
-
-if __name__ == '__main__':
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    index_file = os.path.join(base_dir, 'index.html')
-    css_file   = os.path.join(base_dir, 'css', 'style.css')
-    js_file    = os.path.join(base_dir, 'js', 'main.js')
-
-    success = True
+if __name__ == "__main__":
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(root)
     try:
-        success = test_html_structure(index_file) and success
-        success = test_css_responsive_rules(css_file) and success
-        success = test_js_responsive_logic(js_file) and success
-    except AssertionError as e:
-        print(f"\n❌ ERROR EN PRUEBA: {e}")
+        test_html_and_metadata("index.html")
+        test_css_and_js("css/input.css", "css/app.css", "js/main.js", "js/globe.js")
+        print("\n✅ TODAS LAS PRUEBAS ESTRUCTURALES, DE ACCESIBILIDAD Y RENDIMIENTO PASARON.")
+    except AssertionError as exc:
+        print(f"\n❌ {exc}")
         sys.exit(1)
-
-    print("\n" + "=" * 60)
-    print("🎉 TODAS LAS PRUEBAS DE RESPONSIVIDAD PASARON SATISFACTORIAMENTE!")
-    print("=" * 60)
-    sys.exit(0)

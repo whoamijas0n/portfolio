@@ -1,568 +1,822 @@
-/* ==========================================================================
-   Lógica interactiva principal — Portfolio Jason Caballero
-   Cyberpunk Dark Red Edition
-   ========================================================================== */
+/**
+ * Portfolio Jason Caballero — Obsidian Dossier (Dirección 1: Arquitectura Viva)
+ * Vanilla JavaScript modular, accesible y optimizado a 60 FPS para Firefox, Chrome y Safari.
+ */
+(() => {
+  'use strict';
 
-// ═══════════════════════════════════════════════════════════════
-// 1. CUSTOM CURSOR + TRAIL
-// ═══════════════════════════════════════════════════════════════
-const cursor     = document.getElementById('cyber-cursor');
-const trailCont  = document.getElementById('cursor-trail');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopStackQuery = window.matchMedia('(min-width: 1024px)');
 
-let mx = 0, my = 0, cx = 0, cy = 0;
-const LERP = 0.15;
+  /* ── 1. Top-Layer Exit Support Detection (Modern Web Guidance) ────────── */
+  let cachedDisplayTransition;
+  function canTransitionDisplay() {
+    if (cachedDisplayTransition !== undefined) return cachedDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    cachedDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return cachedDisplayTransition;
+  }
 
-const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  }
 
-if (isFinePointer) {
-    document.addEventListener('mousemove', e => {
-        mx = e.clientX; my = e.clientY;
+  async function closeAnimatedDialog(dialog) {
+    if (!dialog.open) return;
+    if (!supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '');
+      const animations = dialog.getAnimations({ subtree: true });
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((resolve) => setTimeout(resolve, 400)),
+        ]);
+      }
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+  }
 
-        // Trail dot
-        if (trailCont) {
-            const dot = document.createElement('div');
-            dot.className = 'trail-dot';
-            dot.style.left = mx + 'px';
-            dot.style.top  = my + 'px';
-            trailCont.appendChild(dot);
-            setTimeout(() => dot.remove(), 600);
+  /* ── 2. Mobile Navigation Drawer (<dialog> + CSS Scroll Snap) ─────────── */
+  function initMobileDrawer() {
+    const drawer = document.getElementById('mobile-drawer');
+    const openBtn = document.getElementById('drawer-open');
+    const closeBtn = document.getElementById('drawer-close');
+    if (!drawer || !openBtn || !closeBtn) return;
+
+    const scroller = drawer.querySelector('.nav-drawer-scroller');
+    const sheet = drawer.querySelector('.nav-drawer-sheet');
+    if (!scroller || !sheet) return;
+
+    async function openDrawer() {
+      if (drawer.open) return;
+      drawer.showModal();
+      if (!CSS.supports('scroll-initial-target', 'nearest')) {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      scroller.scrollTo({ left: 0, behavior: 'auto' });
+    }
+
+    function closeDrawer() {
+      if (!drawer.open) return;
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+    }
+
+    if (!CSS.supports('animation-timeline: scroll()')) {
+      scroller.addEventListener('scroll', () => {
+        const w = sheet.offsetWidth || 1;
+        const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / w));
+        drawer.style.setProperty('--drawer-backdrop', String(ratio));
+      }, { passive: true });
+    }
+
+    const visibleThreshold = 1 / Math.max(window.innerWidth, 320);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1);
+        if (!entry) return;
+        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
+          drawer.close();
+          openBtn.setAttribute('aria-expanded', 'false');
+        } else if (entry.intersectionRatio >= 0.99 && drawer.open) {
+          openBtn.setAttribute('aria-expanded', 'true');
         }
+      },
+      { root: drawer, threshold: [visibleThreshold, 0.99] }
+    );
+    observer.observe(sheet);
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+
+    drawer.addEventListener('click', (event) => {
+      if (!sheet.contains(event.target)) closeDrawer();
     });
 
-    // Hover effect on interactive elements
-    document.querySelectorAll('a, button, [role="button"], .cyber-card').forEach(el => {
-        el.addEventListener('mouseenter', () => cursor && cursor.classList.add('hovered'));
-        el.addEventListener('mouseleave', () => cursor && cursor.classList.remove('hovered'));
+    drawer.addEventListener('cancel', (event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+        closeDrawer();
+      }
     });
 
-    function animateCursor() {
-        if (cursor) {
-            cx += (mx - cx) * LERP;
-            cy += (my - cy) * LERP;
-            cursor.style.left = cx + 'px';
-            cursor.style.top  = cy + 'px';
-        }
-        requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
-}
-
-// ═══════════════════════════════════════════════════════════════
-// 2. CIRCUIT PCB CANVAS BACKGROUND
-// ═══════════════════════════════════════════════════════════════
-const canvas = document.getElementById('canvas-bg');
-if (canvas) {
-    const ctx = canvas.getContext('2d');
-
-    let lastCanvasWidth = window.innerWidth;
-    function resize() {
-        canvas.width  = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener('resize', () => {
-        if (window.innerWidth !== lastCanvasWidth) {
-            lastCanvasWidth = window.innerWidth;
-            resize();
-            initPCB();
-        }
+    drawer.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
     });
 
-    const RED  = 'rgba(220,38,38,';
-    const REDF = '#dc2626';
-    let nodes = [], lines = [];
+    drawer.querySelectorAll('.drawer-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        drawer.close();
+      });
+    });
+  }
 
-    function randRange(a, b) { return a + Math.random() * (b - a); }
+  /* ── 3. Desktop Nav Active Section via IntersectionObserver ───────────── */
+  function initScrollSpy() {
+    const navLinks = Array.from(document.querySelectorAll('header nav a[data-nav]'));
+    if (!navLinks.length) return;
 
-    function initPCB() {
-        nodes = []; lines = [];
-        const count = Math.floor((canvas.width * canvas.height) / 18000);
-        for (let i = 0; i < count; i++) {
-            nodes.push({
-                x: randRange(0, canvas.width),
-                y: randRange(0, canvas.height),
-                r: randRange(.5, 2.2),
-                vx: randRange(-.15, .15),
-                vy: randRange(-.15, .15),
-                pulse: Math.random() * Math.PI * 2,
-                pulseSpeed: randRange(.005, .015),
-            });
-        }
+    const map = new Map(navLinks.map((a) => [a.dataset.nav, a]));
+    const sections = Array.from(map.keys())
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    function setActive(id) {
+      navLinks.forEach((a) => {
+        if (a.dataset.nav === id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
     }
 
-    function drawPCB() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length) setActive(visible[0].target.id);
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] }
+    );
 
-        // Update node positions
-        nodes.forEach(n => {
-            n.x += n.vx; n.y += n.vy;
-            n.pulse += n.pulseSpeed;
-            if (n.x < 0 || n.x > canvas.width)  n.vx *= -1;
-            if (n.y < 0 || n.y > canvas.height)  n.vy *= -1;
-        });
+    sections.forEach((sec) => io.observe(sec));
+  }
 
-        const maxDist  = (canvas.width / 6.5) * (canvas.height / 6.5);
-        const maxPx    = Math.min(canvas.width, canvas.height) * .18;
-        const maxPxSq  = maxPx * maxPx;
-
-        // Lines (circuit traces)
-        for (let a = 0; a < nodes.length; a++) {
-            for (let b = a + 1; b < nodes.length; b++) {
-                const dx = nodes[a].x - nodes[b].x;
-                const dy = nodes[a].y - nodes[b].y;
-                const d2 = dx*dx + dy*dy;
-                if (d2 < maxPxSq) {
-                    const alpha = (1 - d2 / maxPxSq) * .22;
-                    // Route with L-shaped paths (PCB style)
-                    ctx.beginPath();
-                    ctx.moveTo(nodes[a].x, nodes[a].y);
-                    // random elbow
-                    if (Math.random() > .5) {
-                        ctx.lineTo(nodes[a].x, nodes[b].y);
-                    } else {
-                        ctx.lineTo(nodes[b].x, nodes[a].y);
-                    }
-                    ctx.lineTo(nodes[b].x, nodes[b].y);
-                    ctx.strokeStyle = RED + alpha + ')';
-                    ctx.lineWidth   = .6;
-                    ctx.stroke();
-                }
-            }
-        }
-
-        // Nodes (solder points)
-        nodes.forEach(n => {
-            const glow = .5 + .5 * Math.sin(n.pulse);
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, n.r * (1 + .3 * glow), 0, Math.PI * 2);
-            ctx.fillStyle = RED + (.3 + .5 * glow) + ')';
-            ctx.fill();
-
-            // outer ring pulse
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, n.r * 3 * glow, 0, Math.PI * 2);
-            ctx.strokeStyle = RED + (.08 * glow) + ')';
-            ctx.lineWidth   = .5;
-            ctx.stroke();
-        });
-
-        requestAnimationFrame(drawPCB);
-    }
-
-    initPCB();
-    drawPCB();
-}
-
-// ═══════════════════════════════════════════════════════════════
-// 3. TYPEWRITER EFFECT
-// ═══════════════════════════════════════════════════════════════
-const texts = [
-    "Red Team Cybersecurity",
-    "Telecomunicaciones & Redes",
-    "Servidores con Proxmox VE",
-    "Bases de Datos (PostgreSQL & MariaDB)",
-    "Infraestructura & Linux",
-    "Desarrollo & IoT",
-];
-let tIdx = 0, cIdx = 0, deleting = false;
-
-function typeEffect() {
-    const el = document.getElementById('typewriter');
+  /* ── 4. Editorial Scroll-Linked Text Reveal (Spade inspired) ──────────── */
+  function initScrollManifesto() {
+    const el = document.getElementById('scroll-manifesto');
     if (!el) return;
 
-    const current = texts[tIdx];
-    if (!deleting) {
-        el.textContent = current.slice(0, ++cIdx);
-        if (cIdx === current.length) {
-            deleting = true;
-            setTimeout(typeEffect, 2200);
-            return;
-        }
-        setTimeout(typeEffect, 85);
-    } else {
-        el.textContent = current.slice(0, --cIdx);
-        if (cIdx === 0) {
-            deleting = false;
-            tIdx = (tIdx + 1) % texts.length;
-            setTimeout(typeEffect, 400);
-            return;
-        }
-        setTimeout(typeEffect, 42);
+    const accentSet = new Set(
+      (el.dataset.accentWords || '')
+        .split(',')
+        .map((w) => w.trim().toLowerCase())
+        .filter(Boolean)
+    );
+
+    const rawText = (el.textContent || '').trim().replace(/\s+/g, ' ');
+    if (!rawText) return;
+
+    const tokens = rawText.split(' ');
+    const frag = document.createDocumentFragment();
+    const wordSpans = [];
+
+    tokens.forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'reveal-word';
+      span.textContent = word;
+      const clean = word.toLowerCase().replace(/[^a-záéíóúñ0-9]/gi, '');
+      if (accentSet.has(clean)) {
+        span.dataset.accent = 'true';
+      }
+      frag.appendChild(span);
+      wordSpans.push(span);
+      if (index < tokens.length - 1) {
+        frag.appendChild(document.createTextNode(' '));
+      }
+    });
+
+    el.textContent = '';
+    el.appendChild(frag);
+
+    let isObserving = false;
+    let scheduled = false;
+
+    function renderStatic() {
+      wordSpans.forEach((span) => {
+        span.style.opacity = '1';
+        if (span.dataset.accent) span.classList.add('is-accent-active');
+      });
     }
-}
-typeEffect();
 
-// ═══════════════════════════════════════════════════════════════
-// 4. SCROLL REVEAL
-// ═══════════════════════════════════════════════════════════════
-function revealOnScroll() {
-    document.querySelectorAll('.reveal').forEach(el => {
-        if (el.getBoundingClientRect().top < window.innerHeight - 120) {
-            el.classList.add('active');
+    function updateReveal() {
+      scheduled = false;
+      if (reducedMotionQuery.matches) {
+        renderStatic();
+        return;
+      }
+
+      // Single DOM read before batched writes
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const startY = vh * 0.88;
+      const endY = vh * 0.30;
+      const progress = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)));
+
+      const count = wordSpans.length;
+      for (let i = 0; i < count; i++) {
+        const wordStart = (i / count) * 0.78;
+        const wordEnd = wordStart + 0.22;
+        const local = Math.max(0, Math.min(1, (progress - wordStart) / (wordEnd - wordStart)));
+        const opacity = 0.22 + local * 0.78;
+        const span = wordSpans[i];
+        span.style.opacity = opacity.toFixed(3);
+        if (span.dataset.accent) {
+          span.classList.toggle('is-accent-active', local > 0.72);
         }
-    });
-}
-window.addEventListener('scroll', revealOnScroll);
-revealOnScroll();
+      }
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// 5. 3D TILT EFFECT
-// ═══════════════════════════════════════════════════════════════
-function handleTilt(e, card) {
-    const inner = card.querySelector('.cyber-card-inner');
-    if (!inner) return;
-    const rect = card.getBoundingClientRect();
-    const rotX = ((e.clientY - rect.top  - rect.height / 2) / rect.height) * -12;
-    const rotY = ((e.clientX - rect.left - rect.width  / 2) / rect.width)  *  12;
-    inner.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-}
+    function scheduleUpdate() {
+      if (scheduled || !isObserving) return;
+      scheduled = true;
+      requestAnimationFrame(updateReveal);
+    }
 
-function resetTilt(card) {
-    const inner = card.querySelector('.cyber-card-inner');
-    if (inner) inner.style.transform = 'rotateX(0deg) rotateY(0deg)';
-}
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = Boolean(entries[0]?.isIntersecting);
+        if (visible && !isObserving) {
+          isObserving = true;
+          window.addEventListener('scroll', scheduleUpdate, { passive: true });
+          window.addEventListener('resize', scheduleUpdate, { passive: true });
+          scheduleUpdate();
+        } else if (!visible && isObserving) {
+          isObserving = false;
+          window.removeEventListener('scroll', scheduleUpdate);
+          window.removeEventListener('resize', scheduleUpdate);
+        }
+      },
+      { rootMargin: '120px 0px 120px 0px' }
+    );
+    io.observe(el);
 
-window.handleTilt = handleTilt;
-window.resetTilt  = resetTilt;
-
-// ═══════════════════════════════════════════════════════════════
-// 6. PROJECT FILTERING
-// ═══════════════════════════════════════════════════════════════
-function filterProjects(cat) {
-    document.querySelectorAll('.project-btn').forEach(btn => {
-        const active = btn.dataset.filter === cat;
-        btn.classList.toggle('bg-primary', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-primary', active);
-        btn.classList.toggle('shadow-[0_0_15px_rgba(220,38,38,0.4)]', active);
-        btn.classList.toggle('text-gray-400', !active);
-        btn.classList.toggle('bg-black/40', !active);
-        btn.classList.toggle('border-gray-800', !active);
+    reducedMotionQuery.addEventListener('change', () => {
+      if (reducedMotionQuery.matches) renderStatic();
+      else updateReveal();
     });
 
-    document.querySelectorAll('.project-card').forEach(card => {
-        const show = cat === 'all' || card.classList.contains(cat);
-        if (show) {
-            card.style.display  = 'flex';
-            setTimeout(() => { card.style.opacity = '1'; card.style.transform = ''; }, 30);
+    if (reducedMotionQuery.matches) renderStatic();
+    else updateReveal();
+  }
+
+  /* ── 5. Project Category Filter ───────────────────────────────────────── */
+  function initProjectFilters() {
+    const buttons = Array.from(document.querySelectorAll('.project-filter-btn'));
+    const cards = Array.from(document.querySelectorAll('.project-card'));
+    const status = document.getElementById('projects-live-status');
+    const secondaryGrid = document.getElementById('projects-secondary-grid');
+    if (!buttons.length || !cards.length) return;
+
+    const ACTIVE_CLASSES = ['bg-oxblood-wash', 'border-oxblood-border', 'text-bone-ink', 'font-medium'];
+    const INACTIVE_CLASSES = ['bg-charcoal-surface', 'hover:bg-graphite-elevated', 'border-slate-hairline', 'text-stone-ink', 'hover:text-bone-ink'];
+
+    function applyFilter(category) {
+      let visibleCount = 0;
+      const visibleSecondary = [];
+
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.filter === category;
+        btn.setAttribute('aria-pressed', String(isActive));
+        ACTIVE_CLASSES.forEach((c) => btn.classList.toggle(c, isActive));
+        INACTIVE_CLASSES.forEach((c) => btn.classList.toggle(c, !isActive));
+        const countBadge = btn.querySelector('span');
+        if (countBadge) {
+          countBadge.classList.toggle('text-crimson-text', isActive);
+          countBadge.classList.toggle('text-ash-muted', !isActive);
+        }
+      });
+
+      cards.forEach((card) => {
+        const cats = (card.dataset.categories || '').split(/\s+/);
+        const match = category === 'all' || cats.includes(category);
+        card.hidden = !match;
+        if (match) {
+          visibleCount += 1;
+          if (secondaryGrid && secondaryGrid.contains(card)) {
+            visibleSecondary.push(card);
+          }
+        }
+      });
+
+      const wideCard = secondaryGrid?.querySelector('[data-span="wide"]');
+      if (wideCard && !wideCard.hidden) {
+        const shouldSpanFull = visibleSecondary.length % 2 === 1;
+        wideCard.classList.toggle('md:col-span-2', shouldSpanFull);
+      }
+
+      if (status) {
+        status.textContent = `Mostrando ${visibleCount} ${visibleCount === 1 ? 'proyecto' : 'proyectos'}.`;
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+    });
+  }
+
+  /* ── 6. 5-Layer Sticky Sandwich Stack (Griffin + Spade inspired) ──────── */
+  function initSandwichStack() {
+    const timeline = document.getElementById('stack-timeline');
+    const stage = document.getElementById('stack-stage');
+    if (!timeline || !stage) return;
+
+    const steps = Array.from(timeline.querySelectorAll('[data-stack-step]'));
+    const plates = Array.from(stage.querySelectorAll('[data-stack-plate]'));
+    const jumpBtns = Array.from(document.querySelectorAll('.stack-jump-btn'));
+    const stackCounter = document.getElementById('stack-counter');
+    const stackPips = Array.from(document.querySelectorAll('[data-stack-pip]'));
+    if (!steps.length || steps.length !== plates.length) return;
+
+    const ACTIVE_BTN = ['bg-oxblood-wash', 'border-oxblood-border', 'text-bone-ink'];
+    const INACTIVE_BTN = ['bg-charcoal-surface', 'hover:bg-graphite-elevated', 'border-slate-hairline', 'text-stone-ink', 'hover:text-bone-ink'];
+
+    let activeIndex = 0;
+    let isObserving = false;
+    let scheduled = false;
+
+    function syncActiveUI(index) {
+      activeIndex = index;
+
+      if (stackCounter) {
+        stackCounter.textContent = `Capa ${String(index + 1).padStart(2, '0')} / ${String(plates.length).padStart(2, '0')}`;
+      }
+
+      stackPips.forEach((pip, i) => {
+        const filled = i <= index;
+        const current = i === index;
+        pip.classList.toggle('bg-crimson-signal', current);
+        pip.classList.toggle('bg-oxblood-border', filled && !current);
+        pip.classList.toggle('bg-slate-hairline', !filled);
+      });
+
+      jumpBtns.forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-pressed', String(active));
+        ACTIVE_BTN.forEach((c) => btn.classList.toggle(c, active));
+        INACTIVE_BTN.forEach((c) => btn.classList.toggle(c, !active));
+      });
+
+      steps.forEach((step, i) => {
+        const active = i === index;
+        step.dataset.active = String(active);
+        step.dataset.mobileHidden = String(!active);
+      });
+
+      plates.forEach((plate, i) => {
+        const active = i === index;
+        plate.dataset.plateActive = String(active);
+        plate.dataset.mobileHidden = String(!active);
+        plate.classList.toggle('border-oxblood-border', active);
+        plate.classList.toggle('border-slate-hairline', !active);
+      });
+    }
+
+    function applyPlateTransforms(progress) {
+      const reduced = reducedMotionQuery.matches;
+      const isDesktop = desktopStackQuery.matches;
+      const clamped = Math.max(0, Math.min(plates.length - 1, progress));
+      const nearest = Math.round(clamped);
+
+      if (nearest !== activeIndex) {
+        syncActiveUI(nearest);
+      }
+
+      if (!isDesktop) {
+        plates.forEach((plate) => {
+          plate.style.transform = '';
+          plate.style.opacity = '';
+          plate.style.zIndex = '';
+          plate.style.pointerEvents = '';
+        });
+        return;
+      }
+
+      if (reduced) {
+        plates.forEach((plate, i) => {
+          const isCur = i === nearest;
+          plate.style.transform = 'none';
+          plate.style.opacity = isCur ? '1' : '0';
+          plate.style.zIndex = String(10 + i);
+          plate.style.pointerEvents = isCur ? 'auto' : 'none';
+        });
+        return;
+      }
+
+      // Bidirectional sandwich physics:
+      // Scrolling down brings next plate up onto the stack and tucks earlier plates backward (-14px each).
+      // Scrolling up peels top plates smoothly off to reveal layers underneath.
+      plates.forEach((plate, i) => {
+        const delta = clamped - i;
+        let y = 0;
+        let scale = 1;
+        let opacity = 1;
+        let interactive = false;
+
+        if (delta >= 0) {
+          const depth = Math.min(delta, plates.length - 1);
+          y = -depth * 14;
+          scale = 1 - depth * 0.036;
+          opacity = Math.max(0.24, 1 - depth * 0.22);
+          interactive = delta < 0.5;
+        } else if (delta > -1) {
+          const t = 1 + delta; // 0 -> 1 as this layer arrives on top
+          const eased = 1 - Math.pow(1 - t, 3);
+          y = (1 - eased) * 86;
+          scale = 1 + (1 - eased) * 0.025;
+          opacity = Math.min(1, t * 1.45);
+          interactive = t >= 0.55;
         } else {
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(20px)';
-            setTimeout(() => card.style.display = 'none', 300);
+          y = 86;
+          scale = 1.025;
+          opacity = 0;
+          interactive = false;
         }
-    });
-}
-window.filterProjects = filterProjects;
 
-// ═══════════════════════════════════════════════════════════════
-// 7. TERMINAL INTERACTIVA
-// ═══════════════════════════════════════════════════════════════
-const terminalData = {
-    skills: [
-        { cmd: 'whoami', delay: 200, out: ['<span class="t-green">jason_caballero</span> <span class="t-cyan">// Red Team | Telecom | Infra</span>'] },
-        { cmd: 'cat skills.conf', delay: 800, out: [
-            '<span class="t-red">[OFENSIVO]</span>  Pentesting · OSINT · BadUSB/HID · Wi-Fi Auditing',
-            '<span class="t-yellow">[DEFENSIVO]</span> SOC Tier1 · Hardening · Wireshark · Firewalls',
-            '<span class="t-cyan">[REDES]</span>     Cisco IOS · VLANs · OSPF · IPv4/IPv6 · Fibra',
-            '<span class="t-green">[INFRA]</span>    Proxmox VE · KVM · LXC · ZFS · Linux Bridges',
-            '<span class="t-out">[DB]</span>        PostgreSQL · MariaDB · ACID · PL/pgSQL',
-            '<span class="t-out">[DEV]</span>       Python · Bash · C++ · C# · ESP32 · RPi',
-        ]},
-        { cmd: 'nmap --top-ports 6 localhost', delay: 1200, out: [
-            '22/tcp   open  <span class="t-green">ssh</span>',
-            '80/tcp   open  <span class="t-green">http</span>',
-            '443/tcp  open  <span class="t-green">https</span>',
-            '5900/tcp open  <span class="t-yellow">vnc</span>',
-            '8006/tcp open  <span class="t-cyan">proxmox-api</span>',
-            '5432/tcp open  <span class="t-cyan">postgresql</span>',
-        ]},
-        { cmd: 'aircrack-ng --status', delay: 900, out: [
-            '<span class="t-red">[ MONITOR MODE ]</span> wlan0mon → active',
-            'Handshakes captured: <span class="t-green">3</span>',
-            'WPA2 cracking: <span class="t-yellow">wordlist attack running…</span>',
-        ]},
-        { cmd: '_', delay: 0, out: [] },
-    ],
-    certs: [
-        { cmd: 'credly verify --all', delay: 200, out: [
-            '<span class="t-green">✔</span> Network Technician Career Path — Cisco (2024)',
-            '<span class="t-yellow">⟳</span> Junior Cybersecurity Analyst — Cisco (80% done)',
-            '<span class="t-green">✔</span> Networking Basics — Cisco Credly',
-            '<span class="t-green">✔</span> Endpoint Security — Cisco Credly',
-            '<span class="t-green">✔</span> Network Support & Security — Cisco Credly',
-            '<span class="t-cyan">→</span> Cisco Ethical Hacker — En Progreso',
-        ]},
-        { cmd: '_', delay: 0, out: [] },
-    ],
-    tools: [
-        { cmd: 'ls /opt/redteam/', delay: 200, out: [
-            '<span class="t-red">DragonFly/</span>  <span class="t-out">— Wireless audit · BadUSB · RF suite</span>',
-            '<span class="t-cyan">Soranin/</span>    <span class="t-out">— OSINT framework async engine</span>',
-            '<span class="t-yellow">REI-Hub/</span>    <span class="t-out">— RPi Zero 2W diagnostic device</span>',
-            '<span class="t-green">ServoPipe/</span>  <span class="t-out">— Gesture control + ESP32</span>',
-            '<span class="t-out">Nmap-Manager/</span><span class="t-out">— CLI nmap wrapper</span>',
-        ]},
-        { cmd: 'python3 dragonfly.py --module wifi', delay: 700, out: [
-            '<span class="t-red">[ DragonFly ]</span> Initializing wireless engine…',
-            'Interface: <span class="t-green">wlan0</span>  Mode: <span class="t-yellow">MONITOR</span>',
-            'Scanning: <span class="t-cyan">2.4 GHz + 5 GHz</span>',
-            'APs found: <span class="t-green">14</span>  WPA2: <span class="t-red">11</span>  Open: <span class="t-yellow">3</span>',
-        ]},
-        { cmd: '_', delay: 0, out: [] },
-    ],
-};
-
-let currentTermTab = 'skills';
-let terminalBusy   = false;
-
-function typeTerminalLines(lines, idx, body, callback) {
-    if (idx >= lines.length) { if (callback) callback(); return; }
-    const entry = lines[idx];
-    const cmdEl = document.createElement('span');
-    cmdEl.className = 'terminal-line';
-
-    if (entry.cmd !== '_') {
-        cmdEl.innerHTML = `<span class="t-prompt">jason@dragonfly:~$ </span><span class="t-cmd">${entry.cmd}</span>`;
-        body.appendChild(cmdEl);
+        plate.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        plate.style.opacity = opacity.toFixed(3);
+        plate.style.zIndex = String(10 + i);
+        plate.style.pointerEvents = interactive ? 'auto' : 'none';
+      });
     }
 
-    setTimeout(() => {
-        entry.out.forEach(line => {
-            const outEl = document.createElement('span');
-            outEl.className = 'terminal-line t-out';
-            outEl.innerHTML = line;
-            body.appendChild(outEl);
-        });
-        body.scrollTop = body.scrollHeight;
-        setTimeout(() => typeTerminalLines(lines, idx + 1, body, callback), 250);
-    }, entry.delay || 100);
-}
+    function updateFromScroll() {
+      scheduled = false;
+      if (!desktopStackQuery.matches) {
+        applyPlateTransforms(activeIndex);
+        return;
+      }
 
-function loadTerminalTab(tab) {
-    if (terminalBusy || tab === currentTermTab) return;
-    currentTermTab = tab;
-    terminalBusy   = true;
+      // Batch all DOM reads before any writes
+      const vh = window.innerHeight || 800;
+      const anchorY = vh * 0.44;
+      const centers = steps.map((step) => {
+        const r = step.getBoundingClientRect();
+        return r.top + r.height * 0.5;
+      });
 
-    const body = document.getElementById('terminal-body');
-    if (!body) return;
-
-    body.innerHTML = '';
-
-    // Update tab active state
-    document.querySelectorAll('.term-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.tab === tab);
-    });
-
-    typeTerminalLines(terminalData[tab] || [], 0, body, () => {
-        // Add blinking cursor
-        const cur = document.createElement('span');
-        cur.className = 'terminal-line';
-        cur.innerHTML = '<span class="t-prompt">jason@dragonfly:~$ </span><span class="terminal-cursor"></span>';
-        body.appendChild(cur);
-        body.scrollTop = body.scrollHeight;
-        terminalBusy = false;
-    });
-}
-
-window.loadTerminalTab = loadTerminalTab;
-
-// Init terminal on load
-document.addEventListener('DOMContentLoaded', () => {
-    const body = document.getElementById('terminal-body');
-    if (body) {
-        terminalBusy = false;
-        currentTermTab = null;
-        loadTerminalTab('skills');
-    }
-});
-
-// ═══════════════════════════════════════════════════════════════
-// 8. AWARDS CAROUSEL
-// ═══════════════════════════════════════════════════════════════
-let slideIndex = 0;
-const slides   = document.getElementsByClassName('award-slide');
-const dots     = document.getElementsByClassName('award-dot');
-const tabs     = document.getElementsByClassName('award-tab');
-const counterEl = document.getElementById('award-counter');
-
-const awardCertificates = [
-    { img: 'img/primer.jpg',   title: 'Primer Lugar en Desarrollo de Software — FLIA UGB 2026',       badge: '1ER LUGAR 🥇 FLIA 2026',  badgeClass: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40' },
-    { img: 'img/coninfo.jpg',  title: 'Tercer Lugar Nacional — CONINFO 2026 «MakeSing» (ASPROC)',     badge: '3ER LUGAR 🥉 CONINFO 2026', badgeClass: 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' },
-    { img: 'img/secon.jpeg',   title: 'Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',   badge: '2DO LUGAR 🥈 ROBÓTICA 2025', badgeClass: 'bg-slate-400/20 text-slate-300 border border-slate-400/40' },
-    { img: 'img/tercero.jpeg', title: 'Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',    badge: '3ER LUGAR 🥉 ROBÓTICA 2025', badgeClass: 'bg-amber-600/20 text-amber-500 border border-amber-600/40' },
-];
-
-function changeAward(n) { showSlides(slideIndex += n); }
-function setAward(n)    { showSlides(slideIndex = n);  }
-
-function showSlides(n) {
-    if (!slides.length) return;
-    if (n >= slides.length) slideIndex = 0;
-    if (n < 0)              slideIndex = slides.length - 1;
-
-    for (let i = 0; i < slides.length; i++) {
-        slides[i].classList.remove('active');
-        slides[i].style.display = 'none';
-        if (dots[i]) { dots[i].classList.remove('bg-primary','w-8'); dots[i].classList.add('bg-gray-700','w-3'); }
-        if (tabs[i]) tabs[i].classList.remove('active');
-    }
-
-    slides[slideIndex].classList.add('active');
-    slides[slideIndex].style.display = 'flex';
-    if (dots[slideIndex]) { dots[slideIndex].classList.remove('bg-gray-700','w-3'); dots[slideIndex].classList.add('bg-primary','w-8'); }
-    if (tabs[slideIndex]) tabs[slideIndex].classList.add('active');
-    if (counterEl) counterEl.textContent = `${String(slideIndex+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
-}
-
-function openCertificateModal(idx) {
-    const data = awardCertificates[idx] || awardCertificates[slideIndex];
-    if (!data) return;
-    const modal    = document.getElementById('certificate-modal');
-    const modalImg = document.getElementById('modal-image');
-    const mTitle   = document.getElementById('modal-title');
-    const mBadge   = document.getElementById('modal-badge');
-    if (modal && modalImg) {
-        modalImg.src = data.img;
-        if (mTitle) mTitle.textContent = data.title;
-        if (mBadge) { mBadge.textContent = data.badge; mBadge.className = `px-3 py-1 rounded-full text-xs font-mono font-bold ${data.badgeClass}`; }
-        modal.classList.remove('hidden');
-        void modal.offsetWidth;
-        modal.classList.add('modal-open');
-        document.body.style.overflow = 'hidden';
-    }
-}
-
-function closeCertificateModal() {
-    const modal = document.getElementById('certificate-modal');
-    if (modal) {
-        modal.classList.remove('modal-open');
-        setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = ''; }, 280);
-    }
-}
-
-// Touch swipe (distinguishes horizontal swipe from vertical page scroll)
-const carousel = document.getElementById('awards-carousel-container');
-if (carousel) {
-    let tStartX = 0, tStartY = 0;
-    carousel.addEventListener('touchstart', e => {
-        tStartX = e.changedTouches[0].screenX;
-        tStartY = e.changedTouches[0].screenY;
-    }, { passive: true });
-    carousel.addEventListener('touchend', e => {
-        const diffX = e.changedTouches[0].screenX - tStartX;
-        const diffY = e.changedTouches[0].screenY - tStartY;
-        if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
-            changeAward(diffX < 0 ? 1 : -1);
+      let progress = 0;
+      const lastIdx = centers.length - 1;
+      if (anchorY <= centers[0]) {
+        progress = 0;
+      } else if (anchorY >= centers[lastIdx]) {
+        progress = lastIdx;
+      } else {
+        for (let i = 0; i < lastIdx; i++) {
+          if (anchorY >= centers[i] && anchorY <= centers[i + 1]) {
+            const span = centers[i + 1] - centers[i] || 1;
+            progress = i + (anchorY - centers[i]) / span;
+            break;
+          }
         }
-    }, { passive: true });
-}
+      }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCertificateModal(); });
-if (slides.length) showSlides(slideIndex);
+      applyPlateTransforms(progress);
+    }
 
-window.changeAward = changeAward;
-window.setAward    = setAward;
-window.openCertificateModal  = openCertificateModal;
-window.closeCertificateModal = closeCertificateModal;
+    function scheduleStackUpdate() {
+      if (scheduled || !isObserving) return;
+      scheduled = true;
+      requestAnimationFrame(updateFromScroll);
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// 9. CONTACT FORM
-// ═══════════════════════════════════════════════════════════════
-const form = document.getElementById('contact-form');
-if (form) {
-    form.addEventListener('submit', async e => {
+    // Activate scroll listener + will-change ONLY while #capacidades is in viewport
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = Boolean(entries[0]?.isIntersecting);
+        stage.classList.toggle('is-observing', visible);
+        if (visible && !isObserving) {
+          isObserving = true;
+          window.addEventListener('scroll', scheduleStackUpdate, { passive: true });
+          window.addEventListener('resize', scheduleStackUpdate, { passive: true });
+          scheduleStackUpdate();
+        } else if (!visible && isObserving) {
+          isObserving = false;
+          window.removeEventListener('scroll', scheduleStackUpdate);
+          window.removeEventListener('resize', scheduleStackUpdate);
+        }
+      },
+      { rootMargin: '160px 0px 160px 0px' }
+    );
+    io.observe(timeline);
+
+    // Jump buttons: smooth scroll on desktop pointer click, instant jump on keyboard or mobile
+    jumpBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', (e) => {
+        const fromKeyboard = e.detail === 0;
+        if (!desktopStackQuery.matches) {
+          syncActiveUI(idx);
+          applyPlateTransforms(idx);
+          return;
+        }
+        const target = steps[idx];
+        if (target) {
+          target.scrollIntoView({
+            behavior: reducedMotionQuery.matches || fromKeyboard ? 'auto' : 'smooth',
+            block: 'center',
+          });
+        }
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        let next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % jumpBtns.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + jumpBtns.length) % jumpBtns.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = jumpBtns.length - 1;
+
+        if (next !== null) {
+          e.preventDefault();
+          jumpBtns[next].focus();
+          jumpBtns[next].click();
+        }
+      });
+    });
+
+    desktopStackQuery.addEventListener('change', () => {
+      syncActiveUI(activeIndex);
+      updateFromScroll();
+    });
+
+    reducedMotionQuery.addEventListener('change', () => {
+      updateFromScroll();
+    });
+
+    syncActiveUI(0);
+    updateFromScroll();
+  }
+
+  /* ── 7. Native Modal <dialog> for Diploma HD Viewer ───────────────────── */
+  function initDiplomaDialog() {
+    const dialog = document.getElementById('certificate-dialog');
+    const titleEl = document.getElementById('dialog-title');
+    const metaEl = document.getElementById('dialog-meta');
+    const imgEl = document.getElementById('dialog-image');
+    const counterEl = document.getElementById('dialog-counter');
+    const closeBtn = document.getElementById('dialog-close');
+    const prevBtn = document.getElementById('dialog-prev');
+    const nextBtn = document.getElementById('dialog-next');
+    const triggers = document.querySelectorAll('.open-diploma-btn');
+
+    if (!dialog || !titleEl || !metaEl || !imgEl || !triggers.length) return;
+
+    const diplomas = [
+      {
+        src: 'img/primer.webp',
+        width: 1600,
+        height: 1236,
+        alt: 'Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
+        meta: 'Junio 2026 — FLIA UGB · Usulután, El Salvador',
+        title: 'Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
+      },
+      {
+        src: 'img/coninfo.webp',
+        width: 1600,
+        height: 1236,
+        alt: 'Diploma oficial de Tercer Lugar Nacional CONINFO 2026 con proyecto MakeSing (ASPROC)',
+        meta: 'Octubre 2026 — Congreso Nacional CONINFO (ASPROC)',
+        title: 'Tercer Lugar Nacional — CONINFO 2026 «MakeSing»',
+      },
+      {
+        src: 'img/secon.webp',
+        width: 1600,
+        height: 1145,
+        alt: 'Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
+        meta: 'Diciembre 2025 — FLIA UGB · Proyecto ServoPipe',
+        title: 'Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
+      },
+      {
+        src: 'img/tercero.webp',
+        width: 1600,
+        height: 1117,
+        alt: 'Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
+        meta: 'Diciembre 2025 — FLIA UGB · Proyecto FiExpress',
+        title: 'Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
+      },
+    ];
+
+    let currentIndex = 0;
+
+    function renderDiploma(idx) {
+      currentIndex = (idx + diplomas.length) % diplomas.length;
+      const item = diplomas[currentIndex];
+      titleEl.textContent = item.title;
+      metaEl.textContent = item.meta;
+      imgEl.width = item.width;
+      imgEl.height = item.height;
+      imgEl.src = item.src;
+      imgEl.alt = item.alt;
+      if (counterEl) {
+        counterEl.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(diplomas.length).padStart(2, '0')}`;
+      }
+    }
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number.parseInt(btn.dataset.diplomaIndex || '0', 10);
+        renderDiploma(Number.isNaN(idx) ? 0 : idx);
+        dialog.removeAttribute('data-closing');
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => closeAnimatedDialog(dialog));
+    prevBtn?.addEventListener('click', () => renderDiploma(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => renderDiploma(currentIndex + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        const btn = form.querySelector('button[type="submit"]');
-        const orig = btn.innerHTML;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Enviando…';
-        btn.disabled = true;
-        try {
-            const res = await fetch(form.action, { method: form.method, body: new FormData(form), headers: { Accept: 'application/json' } });
-            if (res.ok) { form.reset(); alert('Mensaje enviado con éxito ✓'); }
-            else alert('Error al enviar. Inténtalo de nuevo.');
-        } catch { alert('Error de conexión.'); }
-        finally { btn.innerHTML = orig; btn.disabled = false; }
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════
-// 10. ACTIVE NAV LINK
-// ═══════════════════════════════════════════════════════════════
-const sections = document.querySelectorAll('section[id], footer[id]');
-const navLinks = document.querySelectorAll('.nav-item');
-
-function updateActiveNav() {
-    let current = '';
-    const scrollPos = window.pageYOffset || document.documentElement.scrollTop;
-
-    sections.forEach(sec => {
-        const top = sec.offsetTop;
-        const height = sec.offsetHeight;
-        if (scrollPos >= top - height / 3) {
-            current = sec.id;
-        }
+        renderDiploma(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderDiploma(currentIndex + 1);
+      }
     });
 
-    if ((window.innerHeight + Math.round(scrollPos)) >= document.documentElement.scrollHeight - 60) {
-        current = 'contacto';
+    dialog.addEventListener('cancel', (event) => {
+      if (!supportsTopLayerExit() && event.cancelable) {
+        event.preventDefault();
+        closeAnimatedDialog(dialog);
+      }
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) closeAnimatedDialog(dialog);
+      });
+    }
+  }
+
+  /* ── 8. Accessible Form Validation (:user-invalid) + Formspree Submit ─── */
+  function initContactForm() {
+    const form = document.getElementById('contact-form');
+    const statusEl = document.getElementById('form-status');
+    const submitBtn = document.getElementById('contact-submit');
+    if (!form || !statusEl || !submitBtn) return;
+
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.appendChild(announcer);
+    let announceTimer;
+    let announcedField;
+
+    function linkError(field, shown) {
+      const errorId = field.dataset.error;
+      if (!errorId) return;
+      const ids = (field.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+      else field.removeAttribute('aria-describedby');
     }
 
-    navLinks.forEach(link => {
-        link.classList.remove('text-white', 'bg-white/10', 'text-primary');
-        if (link.getAttribute('href') === `#${current}`) {
-            link.classList.add('text-white', 'bg-white/10');
+    function announceError(field) {
+      const errorNode = document.getElementById(field.dataset.error || '');
+      if (!errorNode) return;
+      const labelText = field.labels?.[0]?.textContent?.trim();
+      const prefix = labelText ? `${labelText}: ` : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = field;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = prefix + errorNode.textContent.replace(/\s+/g, ' ').trim();
+      }, 450);
+    }
+
+    function syncFieldAria(field, announce = false) {
+      if (!field.matches?.('input, select, textarea')) return;
+      const invalid = supportsUserInvalid
+        ? field.matches(':user-invalid')
+        : field.classList.contains('user-invalid-fallback');
+
+      if (invalid) {
+        if (announce && !announced.has(field)) {
+          announceError(field);
+          announced.add(field);
         }
+        field.setAttribute('aria-invalid', 'true');
+        linkError(field, true);
+        flagged.add(field);
+      } else if (flagged.has(field) || field.getAttribute('aria-invalid') !== 'true') {
+        field.setAttribute('aria-invalid', 'false');
+        linkError(field, false);
+        flagged.delete(field);
+        announced.delete(field);
+        if (announcedField === field) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+    }
+
+    function updateFallbackClasses(field) {
+      const valid = field.validity.valid;
+      field.classList.toggle('user-invalid-fallback', !valid);
+      field.classList.toggle('user-valid-fallback', valid);
+    }
+
+    form.querySelectorAll('input, textarea').forEach((el) => syncFieldAria(el));
+
+    form.addEventListener('blur', (e) => {
+      const field = e.target;
+      if (!supportsUserInvalid && field.checkValidity) {
+        const state = dirtyState.get(field) || { hasInteracted: false, hasBlurred: false };
+        state.hasBlurred = true;
+        dirtyState.set(field, state);
+        if (state.hasInteracted) updateFallbackClasses(field);
+      }
+      syncFieldAria(field, true);
+    }, true);
+
+    form.addEventListener('input', (e) => {
+      const field = e.target;
+      if (!supportsUserInvalid && field.checkValidity) {
+        const state = dirtyState.get(field) || { hasInteracted: false, hasBlurred: false };
+        state.hasInteracted = true;
+        dirtyState.set(field, state);
+        if (state.hasBlurred) updateFallbackClasses(field);
+      }
+      if (field.hasAttribute('aria-invalid')) syncFieldAria(field);
     });
-}
 
-window.addEventListener('scroll', updateActiveNav, { passive: true });
-updateActiveNav();
+    form.addEventListener('invalid', (e) => {
+      const field = e.target;
+      if (!supportsUserInvalid) {
+        dirtyState.set(field, { hasInteracted: true, hasBlurred: true });
+        updateFallbackClasses(field);
+      }
+      announced.add(field);
+      syncFieldAria(field);
+    }, true);
 
-// ═══════════════════════════════════════════════════════════════
-// 11. SKILL PROGRESS BARS (animate on scroll)
-// ═══════════════════════════════════════════════════════════════
-function initSkillBars() {
-    const bars = document.querySelectorAll('.skill-bar-fill');
-    const io = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                bar.style.width = bar.dataset.width || '0%';
-                io.unobserve(bar);
-            }
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        form.querySelectorAll('input, textarea').forEach((field) => {
+          dirtyState.delete(field);
+          field.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          syncFieldAria(field);
         });
-    }, { threshold: .3 });
-    bars.forEach(b => io.observe(b));
-}
-document.addEventListener('DOMContentLoaded', initSkillBars);
-
-// ═══════════════════════════════════════════════════════════════
-// 12. COUNTER ANIMATION (stats hero)
-// ═══════════════════════════════════════════════════════════════
-function animateCounter(el, target, suffix='', duration=1800) {
-    let start = 0;
-    const step = timestamp => {
-        if (!start) start = timestamp;
-        const progress = Math.min((timestamp - start) / duration, 1);
-        const eased    = 1 - Math.pow(1 - progress, 3);
-        el.textContent = Math.floor(eased * target) + suffix;
-        if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-}
-
-const statsObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.querySelectorAll('[data-count]').forEach(el => {
-                const t   = +el.dataset.count;
-                const sfx = el.dataset.suffix || '';
-                animateCounter(el, t, sfx);
-            });
-            statsObserver.unobserve(entry.target);
-        }
+      });
     });
-}, { threshold: .5 });
 
-const statsSection = document.getElementById('hero-stats');
-if (statsSection) statsObserver.observe(statsSection);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const originalLabel = submitBtn.textContent;
+      submitBtn.textContent = 'Enviando…';
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-busy', 'true');
+      statusEl.textContent = 'Enviando mensaje…';
+      statusEl.className = 'text-sm text-stone-ink';
+
+      try {
+        const response = await fetch(form.action, {
+          method: form.method,
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        if (response.ok) {
+          form.reset();
+          statusEl.textContent = 'Mensaje enviado. Te responderé pronto.';
+          statusEl.className = 'text-sm text-bone-ink';
+        } else {
+          statusEl.textContent = 'No se pudo enviar el mensaje. Inténtalo nuevamente o escribe a jasonadonayv@gmail.com.';
+          statusEl.className = 'text-sm text-crimson-text';
+        }
+      } catch {
+        statusEl.textContent = 'Sin conexión al servidor de correo. Escribe directamente a jasonadonayv@gmail.com.';
+        statusEl.className = 'text-sm text-crimson-text';
+      } finally {
+        submitBtn.textContent = originalLabel;
+        submitBtn.disabled = false;
+        submitBtn.removeAttribute('aria-busy');
+      }
+    });
+  }
+
+  /* ── Boot ─────────────────────────────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    initMobileDrawer();
+    initScrollSpy();
+    initScrollManifesto();
+    initProjectFilters();
+    initSandwichStack();
+    initDiplomaDialog();
+    initContactForm();
+  });
+})();

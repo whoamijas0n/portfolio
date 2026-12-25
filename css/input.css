@@ -1,0 +1,660 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../js/main.js";
+@source "../js/globe.js";
+
+/* ==========================================================================
+   Obsidian Dossier — Tailwind CSS v4 CSS-First Design System
+   Source of truth: DESIGN.md (Jason Caballero Portfolio)
+   ========================================================================== */
+
+@theme {
+  /* Core Surfaces & Hairlines (90%) */
+  --color-obsidian-canvas: #0b0b0d;
+  --color-charcoal-surface: #141417;
+  --color-graphite-elevated: #1c1c21;
+  --color-slate-hairline: #2a2a30;
+  --color-slate-hairline-strong: #3d3d46;
+
+  /* Surgical Reddish Accents (2%) */
+  --color-oxblood-wash: #211011;
+  --color-oxblood-border: #5a201d;
+  --color-crimson-signal: #c83228;
+  --color-crimson-hover: #df3e33;
+  --color-crimson-text: #e06b62;
+
+  /* Editorial Inks (8%) */
+  --color-bone-ink: #f3efea;
+  --color-stone-ink: #a6a29b;
+  --color-ash-muted: #75716b;
+
+  /* Light Mineral Contrast Band (Griffin / United Carriers cadence) */
+  --color-paper-surface: #ede9e2;
+  --color-paper-elevated: #e3ded4;
+  --color-paper-hairline: #d2ccc2;
+  --color-ink-on-paper: #141417;
+  --color-stone-on-paper: #4a4742;
+
+  /* Semantic Verification Dot */
+  --color-status-verified: #3d9a6d;
+
+  /* Typography */
+  --font-sans: "Schibsted Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Custom Easing (Emil Kowalski strong ease-out) */
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ── Base Layer & Browser Surface Theming ───────────────────────────────── */
+@layer base {
+  html {
+    background-color: var(--color-obsidian-canvas);
+    color: var(--color-bone-ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+    scrollbar-color: var(--color-slate-hairline-strong) var(--color-obsidian-canvas);
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-obsidian-canvas);
+    color: var(--color-bone-ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-crimson-signal);
+    color: var(--color-bone-ink);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-crimson-text);
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+  }
+
+  a,
+  button,
+  input,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(a, button, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-crimson-text);
+    outline-offset: 2px;
+  }
+
+  /* Light mineral contrast section gets adapted focus ring & color scheme */
+  .band-paper {
+    color-scheme: light;
+    background-color: var(--color-paper-surface);
+    color: var(--color-ink-on-paper);
+  }
+
+  .band-paper :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-crimson-signal);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Editorial Type Roles (matching DESIGN.md) ──────────────────────────── */
+.type-display {
+  font-family: var(--font-sans);
+  font-size: clamp(2.65rem, 5.8vw, 5.1rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.type-headline {
+  font-family: var(--font-sans);
+  font-size: clamp(1.75rem, 3vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.type-title {
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.type-mono-spec {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+.type-mono-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-pad {
+  padding-block: clamp(4rem, 8.5vw, 7.25rem);
+}
+
+/* ── Accessibility Utility ──────────────────────────────────────────────── */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-crimson-signal);
+  color: var(--color-bone-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ── Restrained Interactive States (hover gated for fine pointers) ──────── */
+.ui-control {
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+.ui-control:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-control:active {
+    transform: none;
+  }
+}
+
+.nav-link {
+  position: relative;
+  color: var(--color-stone-ink);
+  transition-property: color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--color-bone-ink);
+  }
+}
+
+.nav-link[aria-current="location"] {
+  color: var(--color-bone-ink);
+}
+
+.nav-link[aria-current="location"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.35rem;
+  height: 2px;
+  background-color: var(--color-crimson-signal);
+}
+
+.card-interactive {
+  transition-property: border-color, background-color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    border-color: var(--color-slate-hairline-strong);
+  }
+
+  .card-interactive-paper:hover {
+    border-color: #b5afa4;
+  }
+}
+
+/* Single orchestrated hero load entrance (opt-in for motion preference) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-fade-up 420ms var(--ease-out-expo) both;
+  }
+
+  .hero-enter-delay {
+    animation: hero-fade-up 480ms var(--ease-out-expo) 90ms both;
+  }
+
+  @keyframes hero-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ── Hero Network Globe Stage (United Carriers inspired) ────────────────── */
+.hero-atmosphere {
+  background-image: radial-gradient(
+    55% 60% at 74% 46%,
+    rgba(200, 50, 40, 0.06),
+    rgba(20, 20, 23, 0.24) 48%,
+    transparent 74%
+  );
+}
+
+.globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* pan-y lets mobile/tablet users scroll vertically over the globe while still spinning it horizontally */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.globe-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* ── Editorial Scroll-Reveal Text Bridge + Fixed Backdrop (Spade inspired) */
+.manifesto-backdrop {
+  background-color: var(--color-obsidian-canvas);
+  background-image:
+    linear-gradient(
+      95deg,
+      rgba(11, 11, 13, 0.84) 0%,
+      rgba(11, 11, 13, 0.72) 55%,
+      rgba(11, 11, 13, 0.56) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(11, 11, 13, 0.65) 0%,
+      rgba(11, 11, 13, 0.20) 50%,
+      rgba(11, 11, 13, 0.74) 100%
+    ),
+    url("../img/infra-backdrop.webp");
+  background-position: 74% center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: scroll;
+}
+
+/* Fixed parallax window effect on desktop fine-pointer devices only
+   (avoids iOS Safari & tablet touch zoom/repaint bugs with fixed backgrounds) */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .manifesto-backdrop {
+    background-image:
+      linear-gradient(
+        95deg,
+        rgba(11, 11, 13, 0.82) 0%,
+        rgba(11, 11, 13, 0.58) 54%,
+        rgba(11, 11, 13, 0.30) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(11, 11, 13, 0.60) 0%,
+        rgba(11, 11, 13, 0.14) 50%,
+        rgba(11, 11, 13, 0.70) 100%
+      ),
+      url("../img/infra-backdrop.webp");
+    background-position: center;
+    background-attachment: fixed;
+  }
+}
+
+.reveal-word {
+  display: inline;
+  opacity: 0.22;
+  transition-property: color;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+.reveal-word.is-accent-active {
+  color: var(--color-crimson-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-word {
+    opacity: 1 !important;
+  }
+
+  .reveal-word[data-accent] {
+    color: var(--color-crimson-text);
+  }
+}
+
+/* ── 5-Layer Sticky Sandwich Stack (Griffin + Spade inspired) ───────────── */
+.stack-stage {
+  position: relative;
+  min-height: 29rem;
+}
+
+@media (min-width: 1024px) {
+  .stack-stage {
+    height: 31rem;
+  }
+
+  .stack-stage .stack-plate {
+    position: absolute;
+    inset: 0;
+    transform-origin: center top;
+  }
+
+  .stack-stage.is-observing .stack-plate {
+    will-change: transform, opacity;
+  }
+
+  .stack-step {
+    min-height: 54vh;
+    transition-property: opacity, border-color;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .stack-step[data-active="false"] {
+    opacity: 0.45;
+  }
+
+  .stack-step[data-active="true"] {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1023px) {
+  .stack-stage {
+    min-height: 0;
+  }
+
+  .stack-stage .stack-plate[data-mobile-hidden="true"] {
+    display: none;
+  }
+
+  .stack-step[data-mobile-hidden="true"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-plate {
+    transition-property: opacity;
+    transition-duration: 160ms;
+  }
+}
+
+/* Subtle live telemetry stroke flow inside active SVG plate instrument */
+@media (prefers-reduced-motion: no-preference) {
+  .stack-plate[data-plate-active="true"] .svg-flow {
+    stroke-dasharray: 5 7;
+    animation: svg-packet-flow 1.8s linear infinite;
+  }
+
+  @keyframes svg-packet-flow {
+    from {
+      stroke-dashoffset: 24;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* ── Modern Native Modal Dialog (Diploma HD Viewer) ─────────────────────── */
+.cert-dialog {
+  margin: auto;
+  width: min(56rem, calc(100dvw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--color-slate-hairline-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-charcoal-surface);
+  color: var(--color-bone-ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  overflow: auto;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-dialog {
+    transform: scale(0.96);
+  }
+}
+
+.cert-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.cert-dialog::backdrop {
+  background-color: rgba(6, 6, 8, 0);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out-expo);
+  transition-behavior: allow-discrete;
+}
+
+.cert-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.96);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(6, 6, 8, 0.84);
+
+    @starting-style {
+      background-color: rgba(6, 6, 8, 0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-dialog,
+  .cert-dialog::backdrop {
+    transition-duration: 100ms;
+  }
+}
+
+/* ── Modern Mobile Navigation Drawer (<dialog> + CSS Scroll Snap) ───────── */
+.nav-drawer {
+  --drawer-width: min(20rem, 82dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  color: var(--color-bone-ink);
+}
+
+.nav-drawer::backdrop {
+  background-color: #060608;
+  opacity: calc(var(--drawer-backdrop) * 0.78);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.nav-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.nav-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.nav-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.nav-drawer-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  background-color: var(--color-charcoal-surface);
+  border-right: 1px solid var(--color-slate-hairline);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .nav-drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .nav-drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* ── Accessible Form Validation (:user-invalid / :user-valid) ───────────── */
+.form-field-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-slate-hairline);
+  background-color: var(--color-obsidian-canvas);
+  color: var(--color-bone-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  transition-property: border-color, background-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+.form-field-input::placeholder {
+  color: var(--color-ash-muted);
+}
+
+.form-field-input:focus {
+  border-color: var(--color-crimson-text);
+}
+
+.form-error-msg {
+  display: none;
+  margin-top: 0.375rem;
+  color: var(--color-crimson-text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.form-field-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--color-crimson-signal);
+  background-color: var(--color-oxblood-wash);
+}
+
+.form-field-input:is(:user-invalid, .user-invalid-fallback) + .form-error-msg {
+  display: block;
+}
+
+.form-field-input:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--color-slate-hairline-strong);
+}
+
+/* Respect [hidden] unconditionally */
+[hidden] {
+  display: none !important;
+}
