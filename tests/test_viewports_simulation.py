@@ -59,14 +59,25 @@ def run_viewport_simulation() -> bool:
             globe_size = globe_radius * 2
             hero_label = f"100svh móvil ({hero_h}px, detrás) | Globo 3D Ø{globe_size:.0f}px"
 
-        # Manifesto fixed backdrop vs scroll fallback + Capacidades 100dvh slide-timeline vs touch selector
+        # Manifesto fixed backdrop vs scroll fallback + Capacidades 100dvh sticky timeline across all viewports
         backdrop_mode = "fixed" if vw >= 1024 else "scroll (touch-safe)"
-        cap_stage_usable_h = max(620, vh) - 68 if vw >= 1024 else None
-        stack_mode = (
-            f"Diapositiva 100dvh ({cap_stage_usable_h}px útiles) + Iso 3D"
-            if vw >= 1024
-            else "Selector táctil 5 capas + Iso 3D"
-        )
+        if vw >= 1024:
+            cap_stage_usable_h = max(620, vh) - 68
+            cap_visual_h = cap_stage_usable_h
+            stack_mode = f"Diapositiva 100dvh ({cap_stage_usable_h}px útiles) + Split 50/50 + Iso 3D"
+        elif vh <= 540 and vw >= 560:
+            cap_stage_usable_h = vh - 68
+            cap_visual_h = cap_stage_usable_h
+            stack_mode = f"Sticky 100dvh landscape ({cap_stage_usable_h}px útiles, 2 cols) + Iso 3D"
+        elif vw >= 640:
+            cap_stage_usable_h = vh - 68
+            cap_visual_h = cap_stage_usable_h - 285
+            stack_mode = f"Sticky 100dvh tablet (460svh, visual {cap_visual_h}px + callouts SVG)"
+        else:
+            cap_stage_usable_h = vh - 68
+            cap_text_budget = 245 if vh <= 700 else 278
+            cap_visual_h = cap_stage_usable_h - cap_text_budget
+            stack_mode = f"Sticky 100dvh móvil (440svh, visual {cap_visual_h}px + Iso 3D)"
 
         # Secondary project cards: 1 col (<768px), 2 cols (>=768px)
         proj_cols = 1 if vw < 768 else 2
@@ -95,7 +106,7 @@ def run_viewport_simulation() -> bool:
             and diploma_card_w >= 220
             and ribbon_seamless
             and (not is_desktop_hero or hero_h >= 680)
-            and (cap_stage_usable_h is None or cap_stage_usable_h >= 552)
+            and (cap_stage_usable_h >= 552 if vw >= 1024 else cap_visual_h >= 290)
             and (not is_mobile_nav or drawer_peek >= 24)
         )
         icon = "✓" if ok else "✗"

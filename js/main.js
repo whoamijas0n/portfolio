@@ -541,9 +541,11 @@
 
     const steps = Array.from(timeline.querySelectorAll('[data-stack-step]'));
     const triggers = Array.from(timeline.querySelectorAll('.stack-jump-btn'));
-    const mobileBtns = Array.from(timeline.querySelectorAll('[data-mobile-jump]'));
     const plates = Array.from(stage.querySelectorAll('[data-stack-plate]'));
     const railFill = document.getElementById('cap-rail-fill');
+    const mobileProgressFill = document.getElementById('cap-mobile-progress');
+    const mobileStepCode = document.getElementById('cap-mobile-step-code');
+    const mobileStepLabel = document.getElementById('cap-mobile-step-label');
     const stackCounter = document.getElementById('stack-counter');
     const liveStatus = document.getElementById('capabilities-live-status');
     const isoCanvas = document.getElementById('cap-iso-canvas');
@@ -562,6 +564,15 @@
       '03 / 05',
       '04 / 05',
       '05 / 05',
+    ];
+
+    const STEP_SHORT_NAMES = [
+      'Vista general',
+      'Seguridad',
+      'Persistencia',
+      'Cómputo',
+      'Conectividad',
+      'Embebidos',
     ];
 
     const STEP_ANNOUNCEMENTS = [
@@ -586,6 +597,17 @@
       [0.62, 0.64],
       [0.81, 0.78],
       [0.95, 0.92],
+      [1.0, 1.0],
+    ];
+
+    const MOBILE_PROGRESS_CURVE = [
+      [0.0, 0.0],
+      [0.1, 0.06],
+      [0.24, 0.2],
+      [0.43, 0.4],
+      [0.62, 0.6],
+      [0.81, 0.8],
+      [0.95, 0.96],
       [1.0, 1.0],
     ];
 
@@ -629,7 +651,7 @@
     }
 
     function usesNativeTimeline() {
-      return supportsScrollTimeline && isDesktopStage() && !reducedMotionQuery.matches;
+      return supportsScrollTimeline && !reducedMotionQuery.matches;
     }
 
     function smoothstep(k) {
@@ -680,10 +702,11 @@
         plate.style.opacity = '';
       });
       if (railFill) railFill.style.transform = '';
+      if (mobileProgressFill) mobileProgressFill.style.transform = '';
     }
 
     function applyFallbackProgress(t) {
-      if (!isDesktopStage() || usesNativeTimeline()) return;
+      if (usesNativeTimeline()) return;
       const clamped = Math.max(0, Math.min(1, t));
       if (!reducedMotionQuery.matches) {
         plates.forEach((plate, i) => {
@@ -691,9 +714,12 @@
           plate.style.transform = `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${scale.toFixed(4)})`;
           plate.style.opacity = opacity.toFixed(3);
         });
-      }
-      if (railFill) {
-        railFill.style.transform = `scaleY(${sampleScalar(RAIL_CURVE, clamped).toFixed(4)})`;
+        if (railFill) {
+          railFill.style.transform = `scaleY(${sampleScalar(RAIL_CURVE, clamped).toFixed(4)})`;
+        }
+        if (mobileProgressFill) {
+          mobileProgressFill.style.transform = `scaleX(${sampleScalar(MOBILE_PROGRESS_CURVE, clamped).toFixed(4)})`;
+        }
       }
     }
 
@@ -707,9 +733,7 @@
     }
 
     function setActiveStep(nextStep, { animateFlip = false, announce = false } = {}) {
-      const normalized = isDesktopStage()
-        ? Math.max(0, Math.min(5, nextStep))
-        : Math.max(1, Math.min(5, nextStep || 1));
+      const normalized = Math.max(0, Math.min(5, nextStep));
 
       if (normalized === activeStep) return;
 
@@ -735,8 +759,15 @@
       activeStep = normalized;
       timeline.dataset.activeStep = String(normalized);
 
+      const stepLabel = STEP_LABELS[normalized] || STEP_LABELS[0];
       if (stackCounter) {
-        stackCounter.textContent = STEP_LABELS[normalized] || STEP_LABELS[0];
+        stackCounter.textContent = stepLabel;
+      }
+      if (mobileStepCode) {
+        mobileStepCode.textContent = stepLabel;
+      }
+      if (mobileStepLabel) {
+        mobileStepLabel.textContent = STEP_SHORT_NAMES[normalized] || STEP_SHORT_NAMES[0];
       }
 
       steps.forEach((item, i) => {
@@ -755,22 +786,19 @@
         else btn.removeAttribute('aria-current');
       });
 
-      mobileBtns.forEach((btn, i) => {
-        const isCurrent = normalized === i + 1;
-        btn.setAttribute('aria-pressed', String(isCurrent));
-      });
-
       plates.forEach((plate, i) => {
         const isCurrent = normalized === i + 1;
         plate.dataset.plateActive = String(isCurrent);
       });
 
-      // Reduced motion desktop rail progress (discrete scaleY without scroll-timeline)
-      if (reducedMotionQuery.matches && desktopStackQuery.matches && railFill) {
-        railFill.style.transform = `scaleY(${(normalized / 5).toFixed(2)})`;
+      // Reduced motion discrete progress fill (vertical on desktop, horizontal on mobile/tablet)
+      if (reducedMotionQuery.matches) {
+        const ratio = (normalized / 5).toFixed(2);
+        if (railFill) railFill.style.transform = `scaleY(${ratio})`;
+        if (mobileProgressFill) mobileProgressFill.style.transform = `scaleX(${ratio})`;
       }
 
-      // Batch DOM read after state mutation + GPU WAAPI FLIP (steps 3 & 4)
+      // Batch DOM read after state mutation + GPU WAAPI FLIP (steps 3 & 4 — desktop only)
       if (shouldFlip && firstTops) {
         const lastTops = triggers.map((btn) => btn.getBoundingClientRect().top);
         triggers.forEach((btn, i) => {
@@ -797,11 +825,6 @@
     }
 
     function jumpToLayer(layerNumber, { fromKeyboard = false } = {}) {
-      if (!isDesktopStage()) {
-        setActiveStep(layerNumber, { animateFlip: false, announce: true });
-        return;
-      }
-
       const rect = timeline.getBoundingClientRect();
       const scrollSpan = Math.max(1, rect.height - (window.innerHeight || 800));
       const target = JUMP_PROGRESS[layerNumber] ?? 0.24;
@@ -821,7 +844,6 @@
     // Bounded damped scroll sync (eliminates discrete wheel jitter in Gecko/fallback, auto-stops when settled)
     function tickScrollFrame() {
       rafId = 0;
-      if (!isDesktopStage()) return;
 
       const { progress } = readTrackProgress();
       targetProgress = progress;
@@ -829,7 +851,7 @@
       if (usesNativeTimeline() || reducedMotionQuery.matches) {
         smoothProgress = targetProgress;
         applyFallbackProgress(smoothProgress);
-        setActiveStep(progressToStep(smoothProgress), { animateFlip: !reducedMotionQuery.matches });
+        setActiveStep(progressToStep(smoothProgress), { animateFlip: isDesktopStage() && !reducedMotionQuery.matches });
         return;
       }
 
@@ -841,7 +863,7 @@
       }
 
       applyFallbackProgress(smoothProgress);
-      setActiveStep(progressToStep(smoothProgress), { animateFlip: true });
+      setActiveStep(progressToStep(smoothProgress), { animateFlip: isDesktopStage() });
 
       if (isVisible && Math.abs(targetProgress - smoothProgress) >= 0.0005) {
         rafId = requestAnimationFrame(tickScrollFrame);
@@ -860,7 +882,7 @@
         isVisible = visible;
         stage.classList.toggle('is-observing', visible);
 
-        if (visible && isDesktopStage()) {
+        if (visible) {
           window.addEventListener('scroll', scheduleScrollSync, { passive: true });
           window.addEventListener('resize', scheduleScrollSync, { passive: true });
           scheduleScrollSync();
@@ -871,13 +893,11 @@
             cancelAnimationFrame(rafId);
             rafId = 0;
           }
-          if (isDesktopStage()) {
-            const { progress } = readTrackProgress();
-            targetProgress = progress;
-            smoothProgress = progress;
-            applyFallbackProgress(progress);
-            setActiveStep(progressToStep(progress), { animateFlip: false });
-          }
+          const { progress } = readTrackProgress();
+          targetProgress = progress;
+          smoothProgress = progress;
+          applyFallbackProgress(progress);
+          setActiveStep(progressToStep(progress), { animateFlip: false });
         }
       },
       { rootMargin: '300px 0px 300px 0px' }
@@ -906,28 +926,7 @@
       });
     });
 
-    // Mobile/tablet tactile selector pills
-    mobileBtns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        setActiveStep(idx + 1, { animateFlip: false, announce: true });
-      });
-
-      btn.addEventListener('keydown', (e) => {
-        let nextIdx = null;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % mobileBtns.length;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + mobileBtns.length) % mobileBtns.length;
-        else if (e.key === 'Home') nextIdx = 0;
-        else if (e.key === 'End') nextIdx = mobileBtns.length - 1;
-
-        if (nextIdx !== null) {
-          e.preventDefault();
-          mobileBtns[nextIdx].focus();
-          setActiveStep(nextIdx + 1, { animateFlip: false, announce: true });
-        }
-      });
-    });
-
-    // Subtle decorative cursor parallax on right isometric canvas (fine pointers only)
+    // Subtle decorative cursor parallax on right isometric canvas (desktop fine pointers only)
     if (isoCanvas) {
       isoCanvas.addEventListener(
         'pointermove',
@@ -953,13 +952,6 @@
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
-      if (!isDesktopStage()) {
-        window.removeEventListener('scroll', scheduleScrollSync);
-        window.removeEventListener('resize', scheduleScrollSync);
-        clearInlineTransforms();
-        setActiveStep(activeStep <= 0 ? 1 : activeStep, { animateFlip: false });
-        return;
-      }
 
       if (usesNativeTimeline() || reducedMotionQuery.matches) {
         clearInlineTransforms();
@@ -973,7 +965,13 @@
       targetProgress = progress;
       smoothProgress = progress;
       applyFallbackProgress(progress);
-      setActiveStep(progressToStep(progress), { animateFlip: false });
+      const nextStep = progressToStep(progress);
+      setActiveStep(nextStep, { animateFlip: false });
+      if (reducedMotionQuery.matches) {
+        const ratio = (nextStep / 5).toFixed(2);
+        if (railFill) railFill.style.transform = `scaleY(${ratio})`;
+        if (mobileProgressFill) mobileProgressFill.style.transform = `scaleX(${ratio})`;
+      }
     }
 
     desktopStackQuery.addEventListener('change', syncLayoutMode);

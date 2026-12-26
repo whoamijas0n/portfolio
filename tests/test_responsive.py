@@ -179,22 +179,29 @@ def test_html_and_metadata(index_path: str) -> None:
         assert actual_num == expected_num, f"FAIL: filtro '{cat}' muestra {expected_num}, coinciden {actual_num}"
     print(" [PASS] Contadores de filtros de proyectos coinciden 100% con el DOM.")
 
-    # 1.8 Full-Viewport Slide-Timeline & 5-Layer Isometric Stack (Griffin)
+    # 1.8 Full-Viewport Slide-Timeline & 5-Layer Isometric Stack (Griffin — Desktop, Tablet & Mobile)
     stack_steps = [e for e in els if "data-stack-step" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     stack_plates = [e for e in els if "data-stack-plate" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     stack_jumps = [e for e in els if has_class(e, "stack-jump-btn")]
     mobile_jumps = [e for e in els if "data-mobile-jump" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     sentinels = [e for e in els if "data-cap-sentinel" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
     rail_fill = by_id.get("cap-rail-fill")
+    mobile_progress = by_id.get("cap-mobile-progress")
+    mobile_step_code = by_id.get("cap-mobile-step-code")
+    mobile_step_label = by_id.get("cap-mobile-step-label")
     cap_live = by_id.get("capabilities-live-status")
     assert len(stack_steps) == 5, f"FAIL: se esperaban 5 capítulos en #capacidades, hallados {len(stack_steps)}"
     assert len(stack_plates) == 5, f"FAIL: se esperaban 5 placas isométricas en #stack-stage, halladas {len(stack_plates)}"
-    assert len(stack_jumps) == 5, f"FAIL: se esperaban 5 nodos de riel en #capacidades, hallados {len(stack_jumps)}"
-    assert len(mobile_jumps) == 5, f"FAIL: se esperaban 5 botones táctiles móviles en #capacidades, hallados {len(mobile_jumps)}"
+    assert len(stack_jumps) == 5, f"FAIL: se esperaban 5 nodos de riel desktop en #capacidades, hallados {len(stack_jumps)}"
+    assert len(mobile_jumps) == 0, f"FAIL: móvil/tablet debe ser 100% scroll sin botones data-mobile-jump, hallados {len(mobile_jumps)}"
     assert len(sentinels) == 6, f"FAIL: se esperaban 6 centinelas (Portada + 5 capas), hallados {len(sentinels)}"
-    assert rail_fill is not None, "FAIL: falta #cap-rail-fill para progreso del riel vertical"
+    assert rail_fill is not None, "FAIL: falta #cap-rail-fill para progreso del riel vertical desktop"
+    assert mobile_progress is not None, "FAIL: falta #cap-mobile-progress para barra de progreso móvil/tablet"
+    assert mobile_step_code is not None and mobile_step_label is not None, (
+        "FAIL: faltan #cap-mobile-step-code y #cap-mobile-step-label para el indicador minimalista móvil/tablet"
+    )
     assert cap_live and cap_live["attrs"].get("aria-live") == "polite", "FAIL: falta #capabilities-live-status con aria-live='polite'"
-    print(" [PASS] Diapositiva timeline 100dvh (Portada + 5 capas, 5 placas isométricas 3D, riel y centinelas) verificada.")
+    print(" [PASS] Diapositiva timeline 100dvh unificada (desktop + móvil/tablet scroll HUD, 5 capas, 5 placas 3D) verificada.")
 
     # 1.8b Kinetic Dual-Lane Infinite Tools Ribbon (Entorno y herramientas transversales)
     marquee = by_id.get("tools-marquee")
@@ -329,10 +336,14 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
         ".btn-hero-primary",
         ".btn-hero-secondary",
         ".capabilities-stage",
+        ".cap-mobile-hud",
+        ".cap-mobile-progress-fill",
+        "cap-mobile-progress",
         ".iso-plate",
         ".iso-callouts",
         "view-timeline",
         "animation-range",
+        "container-type: size",
         ".reveal-word",
         ".globe-canvas",
         ".manifesto-backdrop",

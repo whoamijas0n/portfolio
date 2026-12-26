@@ -778,7 +778,7 @@
 
       <p id="capabilities-live-status" class="visually-hidden" aria-live="polite"></p>
 
-      <!-- Track de scroll full-viewport en desktop (>= 1024px) / compacto en móvil -->
+      <!-- Track de scroll full-viewport sticky en móvil, tablet y desktop -->
       <div id="stack-timeline" class="capabilities-track relative" data-active-step="0">
 
         <!-- 6 bandas centinela no interactivas para sincronizar estado discreto (0=Portada, 1..5=Capas) -->
@@ -795,35 +795,20 @@
         <div class="capabilities-stage">
           <div class="capabilities-split w-full h-full">
 
-            <!-- ── COLUMNA IZQUIERDA: TIMELINE VERTICAL ACOPLABLE ── -->
+            <!-- ── COLUMNA IZQUIERDA: TIMELINE VERTICAL ACOPLABLE (DESKTOP) / EDITORIAL STICKY (MÓVIL/TABLET) ── -->
             <div class="cap-left-col px-4 sm:px-6 lg:px-0">
 
-              <!-- Encabezado compacto móvil/tablet (< 1024px) -->
-              <div class="lg:hidden flex flex-col gap-2 pb-5">
-                <h2 class="type-headline text-bone-ink">Capacidades técnicas</h2>
-                <p class="text-sm text-stone-ink text-pretty max-w-[50ch]">
-                  Cinco planos técnicos que combino en operación: seguridad, datos, servidores, telecomunicaciones y
-                  desarrollo embebido.
-                </p>
-              </div>
-
-              <!-- Selector minimalista de pestañas en móvil/tablet (< 1024px) -->
-              <div class="cap-mobile-nav lg:hidden" role="group" aria-label="Seleccionar capa de infraestructura">
-                <button type="button" data-mobile-jump="1" aria-pressed="true" class="cap-mobile-pill">
-                  <span class="type-mono-meta">01</span> Seguridad
-                </button>
-                <button type="button" data-mobile-jump="2" aria-pressed="false" class="cap-mobile-pill">
-                  <span class="type-mono-meta">02</span> Datos
-                </button>
-                <button type="button" data-mobile-jump="3" aria-pressed="false" class="cap-mobile-pill">
-                  <span class="type-mono-meta">03</span> Cómputo
-                </button>
-                <button type="button" data-mobile-jump="4" aria-pressed="false" class="cap-mobile-pill">
-                  <span class="type-mono-meta">04</span> Redes
-                </button>
-                <button type="button" data-mobile-jump="5" aria-pressed="false" class="cap-mobile-pill">
-                  <span class="type-mono-meta">05</span> Hardware
-                </button>
+              <!-- Indicador minimalista de progreso al scroll (móvil/tablet < 1024px) -->
+              <div class="cap-mobile-hud lg:hidden" aria-hidden="true">
+                <div class="cap-mobile-hud-meta">
+                  <span class="cap-mobile-hud-dot"></span>
+                  <span id="cap-mobile-step-code" class="cap-mobile-hud-code type-mono-meta">00 / 05</span>
+                  <span class="cap-mobile-hud-sep">·</span>
+                  <span id="cap-mobile-step-label" class="cap-mobile-hud-label">Vista general</span>
+                </div>
+                <div class="cap-mobile-progress-track">
+                  <div id="cap-mobile-progress" class="cap-mobile-progress-fill"></div>
+                </div>
               </div>
 
               <!-- Riel vertical continuo (desktop) -->
@@ -834,14 +819,22 @@
 
                 <div class="cap-rail-stack">
 
-                  <!-- Estado 0 (Desktop Overview): Portada editorial limpia -->
-                  <div class="cap-overview hidden lg:flex flex-col justify-center gap-4" data-cap-overview="true">
+                  <!-- Estado 0 (Overview): Portada editorial limpia en móvil, tablet y desktop -->
+                  <div class="cap-overview flex flex-col justify-center gap-3 lg:gap-4" data-cap-overview="true">
                     <h2 class="cap-overview-title text-bone-ink max-w-[13ch]">
                       Capacidades técnicas
                     </h2>
-                    <p class="text-[0.96rem] text-stone-ink leading-relaxed max-w-[38ch] text-pretty">
+                    <p class="cap-overview-desc text-[0.96rem] text-stone-ink leading-relaxed max-w-[38ch] text-pretty">
                       Cinco planos técnicos que domino y combino en operación: desde seguridad ofensiva y defensiva
                       hasta servidores, redes y desarrollo embebido.
+                    </p>
+                    <p class="cap-scroll-cue lg:hidden inline-flex items-center gap-2 pt-1 text-xs text-ash-muted">
+                      <svg class="w-3.5 h-3.5 text-crimson-text shrink-0" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M12 5v14m0 0-5-5m5 5 5-5" />
+                      </svg>
+                      <span>Desliza para recorrer las 5 capas</span>
                     </p>
                   </div>
 
@@ -856,16 +849,10 @@
 
                     <div class="cap-step-body" data-step-body="0">
                       <h3 class="cap-step-heading text-bone-ink">Red Team y defensa</h3>
-                      <p class="text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
+                      <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
                         Evalúo superficies inalámbricas y físicas para detectar fallos antes de explotación, analizo
                         tráfico anómalo y construyo utilidades cifradas de resguardo local.
                       </p>
-
-                      <ul class="cap-mobile-callouts sm:hidden" aria-label="Puntos clave de Red Team y defensa">
-                        <li>Auditoría 802.11 &amp; HID</li>
-                        <li>Wireshark / SOC Tier 1</li>
-                        <li>Hardening ACL &amp; AAA</li>
-                      </ul>
 
                       <dl class="cap-spec-grid">
                         <div>
@@ -895,16 +882,10 @@
 
                     <div class="cap-step-body" data-step-body="1">
                       <h3 class="cap-step-heading text-bone-ink">Bases de datos</h3>
-                      <p class="text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
+                      <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
                         Diseño esquemas relacionales consistentes para operación y reportes, optimizo consultas bajo
                         carga y aplico controles estrictos de acceso, cifrado y recuperación.
                       </p>
-
-                      <ul class="cap-mobile-callouts sm:hidden" aria-label="Puntos clave de Bases de datos">
-                        <li>PostgreSQL &amp; MariaDB</li>
-                        <li>Índices GIN / B-Tree</li>
-                        <li>Roles RBAC &amp; SSL/TLS</li>
-                      </ul>
 
                       <dl class="cap-spec-grid">
                         <div>
@@ -930,17 +911,10 @@
 
                     <div class="cap-step-body" data-step-body="2">
                       <h3 class="cap-step-heading text-bone-ink">Servidores y virtualización</h3>
-                      <p class="text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
+                      <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
                         Despliego infraestructura bare-metal con aislamiento de cargas, administro entornos Linux y
                         Windows y compilo utilidades nativas para automatizar tareas operativas.
                       </p>
-
-                      <ul class="cap-mobile-callouts sm:hidden"
-                        aria-label="Puntos clave de Servidores y virtualización">
-                        <li>KVM + LXC aislados</li>
-                        <li>Linux Bridge vmbr0 802.1Q</li>
-                        <li>ZFS Pool &amp; vzdump DRP</li>
-                      </ul>
 
                       <dl class="cap-spec-grid">
                         <div>
@@ -966,16 +940,10 @@
 
                     <div class="cap-step-body" data-step-body="3">
                       <h3 class="cap-step-heading text-bone-ink">Telecomunicaciones y redes</h3>
-                      <p class="text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
+                      <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
                         Planifico topologías LAN/WAN segmentadas, resuelvo fallos de conmutación y ruteo, e integro
                         túneles cifrados para interconectar nodos distribuidos.
                       </p>
-
-                      <ul class="cap-mobile-callouts sm:hidden" aria-label="Puntos clave de Telecomunicaciones y redes">
-                        <li>Cisco IOS / VLAN 802.1Q</li>
-                        <li>OSPF &amp; STP Inter-VLAN</li>
-                        <li>Subnetting VLSM &amp; IPv6</li>
-                      </ul>
 
                       <dl class="cap-spec-grid">
                         <div>
@@ -1005,16 +973,10 @@
 
                     <div class="cap-step-body" data-step-body="4">
                       <h3 class="cap-step-heading text-bone-ink">Desarrollo, hardware e IoT</h3>
-                      <p class="text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
+                      <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
                         Conecto microcontroladores, sensores y pantallas con APIs y software de campo para crear
                         equipos autónomos de diagnóstico, automatización física y visión artificial.
                       </p>
-
-                      <ul class="cap-mobile-callouts sm:hidden" aria-label="Puntos clave de Desarrollo, hardware e IoT">
-                        <li>ESP32 &amp; RPi Zero 2W</li>
-                        <li>Buses SPI / I2C / UART</li>
-                        <li>Periféricos RFID / OLED / PWM</li>
-                      </ul>
 
                       <dl class="cap-spec-grid">
                         <div>
