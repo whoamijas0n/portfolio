@@ -42,7 +42,7 @@
     rel="stylesheet">
 
   <!-- Compiled Tailwind CSS v4 -->
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=2">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -86,7 +86,7 @@
   }
   </script>
 
-  <script src="js/globe.js" defer></script>
+  <script src="js/globe.js?v=2" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 
@@ -106,7 +106,8 @@
         <span>Jason Caballero</span>
       </a>
 
-      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-8 text-sm">
+      <nav aria-label="Navegación principal"
+        class="hidden md:flex items-center gap-4 lg:gap-8 text-[0.8125rem] lg:text-sm">
         <a href="#proyectos" class="nav-link" data-nav="proyectos">Proyectos</a>
         <a href="#capacidades" class="nav-link" data-nav="capacidades">Capacidades</a>
         <a href="#experiencia" class="nav-link" data-nav="experiencia">Experiencia</a>
@@ -186,12 +187,12 @@
     <section id="inicio"
       class="hero-atmosphere hero-full-viewport border-b border-slate-hairline flex flex-col justify-center pt-[68px]">
 
-      <!-- Escenario principal: columna editorial izquierda sobre canvas 3D full-bleed -->
-      <div class="relative z-10 flex-1 flex items-center lg:pointer-events-none">
+      <!-- Escenario principal: columna editorial sobre canvas 3D full-bleed en móvil, tablet y desktop -->
+      <div class="hero-content-layer relative z-10 flex-1 flex items-end lg:items-center pointer-events-none">
         <div
-          class="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 pb-6 sm:pt-14 lg:py-12 grid grid-cols-12 items-center">
+          class="hero-content-grid w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-8 sm:pt-36 sm:pb-12 lg:py-12 grid grid-cols-12 items-end lg:items-center">
           <div
-            class="col-span-12 lg:col-span-7 xl:col-span-6 flex flex-col gap-5 lg:gap-6 hero-enter lg:pointer-events-auto">
+            class="col-span-12 md:col-span-8 lg:col-span-7 xl:col-span-6 flex flex-col gap-5 lg:gap-6 hero-enter pointer-events-auto">
             <h1 class="type-display text-bone-ink max-w-[15.5ch]">
               Servidores, redes y ciberseguridad.
             </h1>
@@ -255,17 +256,16 @@
         </div>
       </div>
 
-      <!-- Capa espacial 3D WebGL2: full-bleed en desktop, escenario centrado en móvil/tablet -->
-      <div class="hero-globe-stage relative w-full h-[340px] sm:h-[420px] lg:absolute lg:inset-0 lg:h-auto lg:z-0">
+      <!-- Capa espacial 3D WebGL2 full-bleed detrás del contenido en móvil, tablet y desktop -->
+      <div class="hero-globe-stage absolute inset-0 z-0">
         <canvas id="network-globe" class="globe-canvas" role="img"
           aria-label="Globo terráqueo 3D interactivo de nodos de red y telecomunicaciones en rotación continua, anclado en Usulután, El Salvador. Puedes arrastrarlo para explorar el planeta.">
         </canvas>
         <canvas id="network-globe-labels" class="globe-labels-canvas" aria-hidden="true"></canvas>
       </div>
 
-      <!-- Velo de legibilidad direccional sobre el borde izquierdo del canvas en desktop -->
-      <div class="hero-readability-scrim hidden lg:block lg:absolute lg:inset-0 lg:z-[5] pointer-events-none"
-        aria-hidden="true"></div>
+      <!-- Velo de legibilidad adaptativo (vertical-inferior en móvil/tablet, direccional izquierdo en desktop) -->
+      <div class="hero-readability-scrim absolute inset-0 z-[5] pointer-events-none" aria-hidden="true"></div>
 
     </section>
 
@@ -362,8 +362,8 @@
               <div
                 class="pj-media pj-emblem h-52 border-b border-slate-hairline flex items-center justify-center pt-11 pb-5 px-7">
                 <img src="img/projects/dragonfly-logo.webp"
-                  alt="Logotipo oficial del proyecto de ciberseguridad ofensiva DragonFly System"
-                  width="1676" height="808" loading="lazy" decoding="async"
+                  alt="Logotipo oficial del proyecto de ciberseguridad ofensiva DragonFly System" width="1676"
+                  height="808" loading="lazy" decoding="async"
                   class="pj-img pj-emblem-img max-h-32 max-w-[84%] w-auto h-auto object-contain">
                 <div class="pj-media-fade" aria-hidden="true"></div>
                 <span class="pj-badge pj-badge--tl type-mono-meta">Red Team</span>
@@ -409,8 +409,8 @@
               <div
                 class="pj-media pj-emblem h-52 border-b border-slate-hairline flex items-center justify-center pt-11 pb-5 px-7">
                 <img src="img/projects/lazyscale-logo.webp"
-                  alt="Logotipo oficial de LazyScale, interfaz TUI para Tailscale y Proxmox VE"
-                  width="1349" height="1134" loading="lazy" decoding="async"
+                  alt="Logotipo oficial de LazyScale, interfaz TUI para Tailscale y Proxmox VE" width="1349"
+                  height="1134" loading="lazy" decoding="async"
                   class="pj-img pj-emblem-img max-h-32 max-w-[78%] w-auto h-auto object-contain">
                 <div class="pj-media-fade" aria-hidden="true"></div>
                 <span class="pj-badge pj-badge--tl type-mono-meta">Infraestructura</span>
@@ -456,8 +456,8 @@
               <div
                 class="pj-media pj-emblem h-52 border-b border-slate-hairline flex items-center justify-center pt-11 pb-5 px-7">
                 <img src="img/projects/blockpass-logo.webp"
-                  alt="Logotipo oficial de Blockpass, bóveda de contraseñas local en Rust"
-                  width="540" height="635" loading="lazy" decoding="async"
+                  alt="Logotipo oficial de Blockpass, bóveda de contraseñas local en Rust" width="540" height="635"
+                  loading="lazy" decoding="async"
                   class="pj-img pj-emblem-img max-h-32 max-w-[72%] w-auto h-auto object-contain">
                 <div class="pj-media-fade" aria-hidden="true"></div>
                 <span class="pj-badge pj-badge--tl type-mono-meta">Criptografía</span>
@@ -503,8 +503,7 @@
             <div>
               <div
                 class="pj-media pj-emblem h-52 border-b border-slate-hairline flex items-center justify-center pt-11 pb-5 px-7">
-                <img src="img/projects/rei-logo.webp"
-                  alt="Logotipo oficial del hub portátil de diagnóstico REI System"
+                <img src="img/projects/rei-logo.webp" alt="Logotipo oficial del hub portátil de diagnóstico REI System"
                   width="503" height="404" loading="lazy" decoding="async"
                   class="pj-img pj-emblem-img max-h-32 max-w-[78%] w-auto h-auto object-contain">
                 <div class="pj-media-fade" aria-hidden="true"></div>
@@ -596,8 +595,8 @@
               <div
                 class="pj-media pj-emblem h-52 border-b border-slate-hairline flex items-center justify-center pt-11 pb-5 px-7">
                 <img src="img/projects/konnet-logo.webp"
-                  alt="Logotipo oficial de konnet, gestor WiFi en terminal para Linux"
-                  width="519" height="109" loading="lazy" decoding="async"
+                  alt="Logotipo oficial de konnet, gestor WiFi en terminal para Linux" width="519" height="109"
+                  loading="lazy" decoding="async"
                   class="pj-img pj-emblem-img max-h-24 max-w-[84%] w-auto h-auto object-contain">
                 <div class="pj-media-fade" aria-hidden="true"></div>
                 <span class="pj-badge pj-badge--tl type-mono-meta">Redes Linux</span>
@@ -936,7 +935,8 @@
                         Windows y compilo utilidades nativas para automatizar tareas operativas.
                       </p>
 
-                      <ul class="cap-mobile-callouts sm:hidden" aria-label="Puntos clave de Servidores y virtualización">
+                      <ul class="cap-mobile-callouts sm:hidden"
+                        aria-label="Puntos clave de Servidores y virtualización">
                         <li>KVM + LXC aislados</li>
                         <li>Linux Bridge vmbr0 802.1Q</li>
                         <li>ZFS Pool &amp; vzdump DRP</li>
@@ -1932,12 +1932,25 @@
                   <h3 id="xp-role" class="xp-role text-bone-ink">Soporte Técnico en Infraestructura Tecnológica</h3>
                   <p class="text-sm text-stone-ink mt-1.5">Freelance — Atención presencial y remota</p>
                 </div>
-                <p class="type-mono-meta text-crimson-text shrink-0 sm:pt-1.5"><time datetime="2024-02">Feb 2024</time> – <time datetime="2025-01">Ene 2025</time></p>
+                <p class="type-mono-meta text-crimson-text shrink-0 sm:pt-1.5"><time datetime="2024-02">Feb 2024</time>
+                  – <time datetime="2025-01">Ene 2025</time></p>
               </div>
 
-              <div class="xp-ruler" role="img" aria-label="Duración del rol: 12 meses, de febrero de 2024 a enero de 2025">
+              <div class="xp-ruler" role="img"
+                aria-label="Duración del rol: 12 meses, de febrero de 2024 a enero de 2025">
                 <ol class="xp-ruler-ticks" aria-hidden="true">
-                  <li data-year="2024">F</li><li>M</li><li>A</li><li>M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li><li data-year="2025">E</li>
+                  <li data-year="2024">F</li>
+                  <li>M</li>
+                  <li>A</li>
+                  <li>M</li>
+                  <li>J</li>
+                  <li>J</li>
+                  <li>A</li>
+                  <li>S</li>
+                  <li>O</li>
+                  <li>N</li>
+                  <li>D</li>
+                  <li data-year="2025">E</li>
                 </ol>
                 <div class="xp-ruler-track" aria-hidden="true"><span class="xp-ruler-fill"></span></div>
                 <p class="xp-ruler-foot type-mono-meta text-stone-ink" aria-hidden="true">12 meses</p>
@@ -1947,7 +1960,8 @@
             <ul class="xp-ledger" aria-label="Responsabilidades del rol">
               <li class="xp-item" data-reveal style="--reveal-i:0">
                 <div class="xp-domain">
-                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="4" width="18" height="6" rx="1.5" />
                     <rect x="3" y="14" width="18" height="6" rx="1.5" />
                     <path d="M7 7h.01M7 17h.01" />
@@ -1970,7 +1984,8 @@
 
               <li class="xp-item" data-reveal style="--reveal-i:1">
                 <div class="xp-domain">
-                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" />
                     <path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13" />
                     <path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" />
@@ -1994,7 +2009,8 @@
 
               <li class="xp-item" data-reveal style="--reveal-i:2">
                 <div class="xp-domain">
-                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="9" y="3" width="6" height="5" rx="1" />
                     <rect x="3" y="16" width="6" height="5" rx="1" />
                     <rect x="15" y="16" width="6" height="5" rx="1" />
@@ -2017,7 +2033,8 @@
 
               <li class="xp-item" data-reveal style="--reveal-i:3">
                 <div class="xp-domain">
-                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" />
                     <path d="M9.5 12.2 11.2 14l3.5-3.8" />
                   </svg>
@@ -2039,7 +2056,8 @@
 
               <li class="xp-item" data-reveal style="--reveal-i:4">
                 <div class="xp-domain">
-                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg class="xp-domain-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="7" y="7" width="10" height="10" rx="1.5" />
                     <path d="M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4" />
                   </svg>
@@ -2082,15 +2100,25 @@
               </p>
             </div>
             <dl class="flex flex-wrap items-baseline gap-x-5 gap-y-1.5 type-mono-meta shrink-0">
-              <div class="flex items-baseline gap-1.5"><dt class="text-stone-on-paper">Primer lugar</dt><dd class="text-ink-on-paper">1</dd></div>
-              <div class="flex items-baseline gap-1.5"><dt class="text-stone-on-paper">Segundo lugar</dt><dd class="text-ink-on-paper">1</dd></div>
-              <div class="flex items-baseline gap-1.5"><dt class="text-stone-on-paper">Tercer lugar</dt><dd class="text-ink-on-paper">2</dd></div>
+              <div class="flex items-baseline gap-1.5">
+                <dt class="text-stone-on-paper">Primer lugar</dt>
+                <dd class="text-ink-on-paper">1</dd>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <dt class="text-stone-on-paper">Segundo lugar</dt>
+                <dd class="text-ink-on-paper">1</dd>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <dt class="text-stone-on-paper">Tercer lugar</dt>
+                <dd class="text-ink-on-paper">2</dd>
+              </div>
             </dl>
           </div>
 
           <div class="grid grid-cols-12 gap-y-8 lg:gap-x-10 xl:gap-x-14 items-start">
             <ol class="awards-list col-span-12 lg:col-span-7" aria-label="Distinciones obtenidas">
-              <li class="award-row" data-active data-reveal style="--reveal-i:0" data-award-caption="Junio 2026 — FLIA UGB">
+              <li class="award-row" data-active data-reveal style="--reveal-i:0"
+                data-award-caption="Junio 2026 — FLIA UGB">
                 <article class="award-card">
                   <div class="award-thumb">
                     <img src="img/primer.webp" alt="Diploma de Primer Lugar en Desarrollo de Software FLIA UGB 2026"
@@ -2121,7 +2149,8 @@
                 </article>
               </li>
 
-              <li class="award-row" data-reveal style="--reveal-i:1" data-award-caption="Octubre 2026 — CONINFO (ASPROC)">
+              <li class="award-row" data-reveal style="--reveal-i:1"
+                data-award-caption="Octubre 2026 — CONINFO (ASPROC)">
                 <article class="award-card">
                   <div class="award-thumb">
                     <img src="img/coninfo.webp" alt="Diploma de Tercer Lugar Nacional en CONINFO 2026 (ASPROC)"
@@ -2219,7 +2248,8 @@
             <div class="awards-preview hidden lg:block lg:col-span-5">
               <div class="awards-frame" aria-hidden="true">
                 <svg class="awards-frame-marks" viewBox="0 0 160 124" aria-hidden="true">
-                  <path d="M4 12V4h8M148 4h8v8M156 112v8h-8M12 120H4v-8" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+                  <path d="M4 12V4h8M148 4h8v8M156 112v8h-8M12 120H4v-8" fill="none" stroke="currentColor"
+                    stroke-width="1.2" vector-effect="non-scaling-stroke" />
                 </svg>
                 <img class="awards-frame-img" data-active src="img/primer.webp"
                   alt="Vista previa del diploma de Primer Lugar en Desarrollo de Software" width="1600" height="1236"
@@ -2228,14 +2258,15 @@
                   alt="Vista previa del diploma de Tercer Lugar Nacional CONINFO 2026" width="1600" height="1236"
                   loading="lazy" decoding="async">
                 <img class="awards-frame-img" src="img/secon.webp"
-                  alt="Vista previa del diploma de Segundo Lugar en Automatización y Robótica" width="1600" height="1145"
-                  loading="lazy" decoding="async">
+                  alt="Vista previa del diploma de Segundo Lugar en Automatización y Robótica" width="1600"
+                  height="1145" loading="lazy" decoding="async">
                 <img class="awards-frame-img" src="img/tercero.webp"
                   alt="Vista previa del diploma de Tercer Lugar en Automatización y Robótica" width="1600" height="1117"
                   loading="lazy" decoding="async">
               </div>
               <div class="awards-preview-foot">
-                <p id="awards-preview-caption" class="type-mono-meta text-stone-on-paper min-w-0">Junio 2026 — FLIA UGB</p>
+                <p id="awards-preview-caption" class="type-mono-meta text-stone-on-paper min-w-0">Junio 2026 — FLIA UGB
+                </p>
                 <button type="button" id="awards-preview-open" data-diploma-index="0"
                   class="open-diploma-btn ui-control h-11 px-4 rounded-sm bg-ink-on-paper hover:bg-charcoal-surface text-bone-ink text-sm font-medium inline-flex items-center gap-2 shrink-0">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"

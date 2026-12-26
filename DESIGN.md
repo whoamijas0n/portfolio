@@ -209,9 +209,9 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 +-------------------------------------------------------------------+
 | Header flotante (68px)  transparente en Hero -> #0B0B0D al scroll |
 +-------------------------------------------------------------------+
-| Hero Full-Viewport 100dvh en PC (inspirado en United Carriers)    |
-| [Canvas WebGL2 full-bleed: Globo 3D Fresnel en rotación continua] |
-| [Izquierda: Titular Saira + firma + CTAs + línea sutil + prueba]  |
+| Hero Full-Viewport 100svh móvil/tablet · 100dvh PC (U. Carriers)  |
+| [Canvas WebGL2 full-bleed detrás del contenido en todos los viewp.]|
+| [Editorial izq. (desktop) / anclado inferior (móvil/tablet) + CTAs]|
 +-------------------------------------------------------------------+
 | Franja Puente Editorial (inspirada en Spade)                      |
 | [Declaración técnica de 2-3 líneas con revelado progresivo scroll]|
@@ -255,7 +255,7 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 
 **Movimiento y microinteracciones (presupuesto estricto — Dirección 1 «Arquitectura Viva»):**
 - **Tres momentos vivos con enfoque espacial separado** (certificaciones/formación y Contacto permanecen serenos para dar contraste):
-  1. **Globo interactivo de red 3D en el Hero** (United Carriers): Motor propio **WebGL2 + Shaders GLSL** sin dependencias (con fallback Canvas 2D automático), ~8,200 puntos continentales de alta precisión, iluminación atmosférica Fresnel (carmesí/oxblood + contraluz pizarra fría), anillos orbitales, 15 arcos geodésicos luminosos anclados en Usulután (`13.34°N, 88.44°W`), rotación automática continua (desacelerada suavemente en `prefers-reduced-motion`), paralaje con física de resorte, arrastre inercial (`touch-action: pan-y` en móvil) y pausa total fuera de viewport (`IntersectionObserver`).
+  1. **Globo interactivo de red 3D en el Hero** (United Carriers): Motor propio **WebGL2 + Shaders GLSL** sin dependencias (con fallback Canvas 2D automático), ~8,200 puntos continentales de alta precisión, iluminación atmosférica Fresnel (carmesí/oxblood + contraluz pizarra fría), anillos orbitales, 15 arcos geodésicos luminosos anclados en Usulután (`13.34°N, 88.44°W`), capa full-bleed detrás del texto en móvil/tablet (`100svh` con encuadre asimétrico derecho y velo de legibilidad adaptativo) y desktop (`100dvh`), rotación automática pasiva continua (desacelerada suavemente en `prefers-reduced-motion`), paralaje con física de resorte, arrastre inercial (`touch-action: pan-y` con bloqueo de eje horizontal en móvil/tablet para nunca interferir con el scroll vertical) y pausa total fuera de viewport (`IntersectionObserver`).
   2. **Revelado progresivo de texto al scroll sobre fondo fijo** (Spade): 1 sola franja puente editorial entre Hero y Proyectos con fotografía arquitectónica oscura (`img/infra-backdrop.webp`), `background-attachment: fixed` en desktop y `scroll` táctil seguro en móvil/tablet.
   3. **Diapositiva Timeline 100dvh + Pila Isométrica 3D en Capacidades** (Griffin): escenario unificado `position: sticky` de pantalla completa (`560dvh` de pista con mesetas de lectura) con riel vertical acoplable (pasos completados arriba, activo al centro, pendientes abajo), 5 placas arquitectónicas SVG isométricas 30° en orden top-down (`Red Team` → `Hardware`) con callouts vectoriales en codo, `view-timeline` nativo + fallback JS y modo táctil compacto en `< 1024px`.
 - **Revelados secundarios al scroll (Perfil y Reconocimientos):** revelados progresivos ligeros con `animation-timeline: view()` en CSS nativo (retrato con `clip-path`, llenado de la regla temporal de 12 meses y entrada escalonada de filas del ledger y el podio) con fallback automático por `IntersectionObserver` (`initViewReveals`). El estado por defecto sin JS o bajo `prefers-reduced-motion: reduce` es completamente visible y estático.

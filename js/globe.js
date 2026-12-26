@@ -680,6 +680,7 @@
     const labelsCanvas = document.getElementById('network-globe-labels');
     const labelsCtx = labelsCanvas ? labelsCanvas.getContext('2d') : null;
     const heroSection = document.getElementById('inicio');
+    const heroTextCol = heroSection ? heroSection.querySelector('.hero-content-grid > div') : null;
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const mask = decodeWorldMask();
@@ -722,7 +723,11 @@
     let activeNodeId = 'SV';
     let hoveredNodeId = null;
     let isDragging = false;
+    let isTouchGesture = false;
+    let touchAxis = null;
     let dragMoved = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
     let lastPtrX = 0;
     let lastPtrY = 0;
     let activePointerId = null;
@@ -735,6 +740,8 @@
 
     // Projected screen positions cache for direct canvas node hit-testing
     let projectedNodes = [];
+    // Live hero copy bounds relative to canvas (used on < 1024px to prevent label/text overlap)
+    let textBox = null;
 
     function computeFraming() {
       const isDesktop = window.innerWidth >= 1024;
@@ -744,10 +751,23 @@
         centerX = desiredX;
         centerY = height * 0.51;
         radius = Math.max(250, Math.min(440, Math.min(height * 0.455, width * 0.34)));
+      } else if (width > height) {
+        // Mobile/tablet landscape (< 1024px, e.g. 844x390): compact right-aligned stage
+        radius = Math.max(165, Math.min(275, Math.min(height * 0.52, width * 0.33)));
+        centerX = width * 0.76;
+        centerY = height * 0.52;
+      } else if (width >= 640) {
+        // Tablet portrait (640px-1023px): monumental right-center globe balancing bottom-left copy
+        radius = Math.max(250, Math.min(395, Math.min(width * 0.47, height * 0.36)));
+        centerX = width * 0.75;
+        centerY = Math.max(68 + radius * 0.52, height * 0.44);
       } else {
-        centerX = width * 0.5;
-        centerY = height * 0.5;
-        radius = Math.max(125, Math.min(width, height) * 0.43);
+        // Mobile portrait (< 640px): United Carriers inspired asymmetric upper-right bleed behind lower copy
+        radius = Math.max(190, Math.min(305, Math.max(width * 0.62, height * 0.29)));
+        centerX = width * 0.72;
+        const yFactor = height < 720 ? 0.34 : 0.39;
+        const minTopClear = height < 720 ? 68 + radius * 0.44 : 68 + radius * 0.56;
+        centerY = Math.max(minTopClear, height * yFactor);
       }
     }
 
@@ -1327,12 +1347,30 @@
           ctx.stroke();
         }
 
-        // Crisp HiDPI callout labels (avoid clutter near right viewport edge)
-        const nearRightEdge = x > width - 110;
+        // Crisp HiDPI callout labels (avoid clutter near viewport edges and live hero copy bounds on < 1024px)
+        const nearRightEdge = x > width - (isDesktop ? 110 : 128);
         const showFullTag = (isActive || isHome) && z > 0.22;
         const showShortTag = !showFullTag && z > 0.34 && isDesktop;
 
-        if (showFullTag) {
+        let tagFade = 1;
+        if (!isDesktop) {
+          const topFade = Math.max(0, Math.min(1, (y - 60) / 22));
+          if (height >= width) {
+            const textZoneTop = textBox ? textBox.top - 22 : height * (width < 640 ? 0.49 : 0.56);
+            const bottomFade = Math.max(0, Math.min(1, (textZoneTop - y) / 36));
+            tagFade = bottomFade * topFade;
+          } else if (textBox) {
+            // Landscape (< 1024px): keep label clear of left editorial column
+            const inTextY = y >= textBox.top - 16 && y <= textBox.bottom + 16;
+            const rightFade = inTextY ? Math.max(0, Math.min(1, (x - (textBox.right + 12)) / 36)) : 1;
+            tagFade = rightFade * topFade;
+          } else {
+            tagFade = topFade;
+          }
+        }
+        const pillAlpha = edgeAlpha * tagFade;
+
+        if (showFullTag && pillAlpha > 0.04) {
           const tagText = node.name.toUpperCase();
           ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
           const tw = ctx.measureText(tagText).width;
@@ -1341,11 +1379,12 @@
           const boxH = 20;
           const dir = nearRightEdge ? -1 : 1;
           const leadX = x + dir * 14;
-          const boxX = dir > 0 ? leadX + 6 : leadX - 6 - boxW;
+          const rawBoxX = dir > 0 ? leadX + 6 : leadX - 6 - boxW;
+          const boxX = isDesktop ? rawBoxX : Math.max(12, Math.min(width - boxW - 12, rawBoxX));
           const boxY = y - boxH * 0.5;
 
           // Hairline leader
-          ctx.strokeStyle = `rgba(243, 239, 234, ${(0.34 * edgeAlpha).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(243, 239, 234, ${(0.34 * pillAlpha).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x + dir * (isActive ? 10 : 6), y);
@@ -1353,10 +1392,10 @@
           ctx.stroke();
 
           // Architectural dark tag pill
-          ctx.fillStyle = `rgba(11, 11, 13, ${(0.84 * edgeAlpha).toFixed(3)})`;
+          ctx.fillStyle = `rgba(11, 11, 13, ${(0.84 * pillAlpha).toFixed(3)})`;
           ctx.strokeStyle = isHome || isActive
-            ? `rgba(200, 50, 40, ${(0.62 * edgeAlpha).toFixed(3)})`
-            : `rgba(243, 239, 234, ${(0.22 * edgeAlpha).toFixed(3)})`;
+            ? `rgba(200, 50, 40, ${(0.62 * pillAlpha).toFixed(3)})`
+            : `rgba(243, 239, 234, ${(0.22 * pillAlpha).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           if (typeof ctx.roundRect === 'function') {
@@ -1367,7 +1406,7 @@
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = `rgba(243, 239, 234, ${(0.95 * edgeAlpha).toFixed(3)})`;
+          ctx.fillStyle = `rgba(243, 239, 234, ${(0.95 * pillAlpha).toFixed(3)})`;
           ctx.fillText(tagText, boxX + padX, y + 0.5);
         } else if (showShortTag) {
           ctx.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace';
@@ -1394,8 +1433,8 @@
       if (!node) return;
 
       activeNodeId = nodeId;
-      const desktopOffset = window.innerWidth >= 1024 ? -8 : 0;
-      targetRotY = -(node.lon + desktopOffset) * DEG2RAD;
+      const lonOffset = window.innerWidth >= 1024 ? -8 : -4;
+      targetRotY = -(node.lon + lonOffset) * DEG2RAD;
       targetRotX = Math.max(-0.48, Math.min(0.68, node.lat * DEG2RAD));
       velY = 0;
       velX = 0;
@@ -1406,7 +1445,8 @@
     function resize() {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.innerWidth < 768 ? 1.5 : 2;
+      dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       width = rect.width;
       height = rect.height;
 
@@ -1420,6 +1460,18 @@
       }
       if (fallbackCtx) {
         fallbackCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (heroTextCol) {
+        const tr = heroTextCol.getBoundingClientRect();
+        textBox = {
+          top: tr.top - rect.top,
+          bottom: tr.bottom - rect.top,
+          left: tr.left - rect.left,
+          right: tr.right - rect.left,
+        };
+      } else {
+        textBox = null;
       }
 
       computeFraming();
@@ -1455,7 +1507,8 @@
         springY = 0;
       }
 
-      if (!isDragging) {
+      const activelySpinning = isDragging && (!isTouchGesture || touchAxis === 'x');
+      if (!activelySpinning) {
         if (targetRotY !== null && targetRotX !== null) {
           // Smooth exponential angular slerp to clicked node
           const dY = shortestAngleDelta(rotY, targetRotY);
@@ -1532,21 +1585,29 @@
       }, { passive: true });
     }
 
-    // Tactile inertial drag + direct node click on canvas (multi-touch guarded)
+    // Tactile inertial drag + direct node click on canvas (multi-touch guarded, vertical-scroll safe)
     canvas.addEventListener('pointerdown', (e) => {
       if (isDragging) return;
+      const touch = e.pointerType === 'touch';
       isDragging = true;
+      isTouchGesture = touch;
+      touchAxis = null;
       dragMoved = false;
       activePointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
       lastPtrX = e.clientX;
       lastPtrY = e.clientY;
-      targetRotY = null;
-      targetRotX = null;
-      focusHoldTimer = 0.6;
-      velY = 0;
-      velX = 0;
-      canvas.setPointerCapture?.(e.pointerId);
-      canvas.classList.add('is-dragging');
+
+      if (!touch) {
+        targetRotY = null;
+        targetRotX = null;
+        focusHoldTimer = 0.6;
+        velY = 0;
+        velX = 0;
+        canvas.setPointerCapture?.(e.pointerId);
+        canvas.classList.add('is-dragging');
+      }
       startLoop();
     });
 
@@ -1564,6 +1625,38 @@
       }
       if (e.pointerId !== activePointerId) return;
 
+      if (isTouchGesture) {
+        if (touchAxis === null) {
+          const totalDx = e.clientX - dragStartX;
+          const totalDy = e.clientY - dragStartY;
+          if (Math.hypot(totalDx, totalDy) < 6) return;
+          if (Math.abs(totalDx) >= Math.abs(totalDy) * 1.15) {
+            touchAxis = 'x';
+            dragMoved = true;
+            targetRotY = null;
+            targetRotX = null;
+            focusHoldTimer = 0.15;
+            velY = 0;
+            velX = 0;
+            lastPtrX = e.clientX;
+            lastPtrY = e.clientY;
+          } else {
+            touchAxis = 'y';
+            return;
+          }
+        }
+        if (touchAxis !== 'x') return;
+
+        const dx = e.clientX - lastPtrX;
+        lastPtrX = e.clientX;
+        lastPtrY = e.clientY;
+        velY = dx * 0.0056;
+        velX = 0;
+        rotY += velY;
+        drawFrame();
+        return;
+      }
+
       const dx = e.clientX - lastPtrX;
       const dy = e.clientY - lastPtrY;
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragMoved = true;
@@ -1579,13 +1672,22 @@
 
     function endDrag(e) {
       if (!isDragging || e.pointerId !== activePointerId) return;
+      const wasTouch = isTouchGesture;
+      const wasHorizontalTouch = wasTouch && touchAxis === 'x';
+      const wasCancelled = e.type === 'pointercancel';
       isDragging = false;
+      isTouchGesture = false;
+      touchAxis = null;
       activePointerId = null;
       canvas.classList.remove('is-dragging');
       if (canvas.hasPointerCapture?.(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
       }
-      if (!dragMoved) {
+      if (wasCancelled && !wasHorizontalTouch) {
+        velY = 0;
+        velX = 0;
+      }
+      if (!dragMoved && !wasCancelled) {
         const hit = hitTestNode(e.clientX, e.clientY);
         if (hit) focusNode(hit);
       }
@@ -1632,6 +1734,8 @@
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    if (heroTextCol) ro.observe(heroTextCol);
+    document.fonts?.ready?.then(resize);
 
     resize();
     startLoop();

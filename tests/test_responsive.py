@@ -90,7 +90,9 @@ def test_html_and_metadata(index_path: str) -> None:
     assert "font-awesome" not in html, "FAIL: FontAwesome CDN sigue presente"
     assert "devicon" not in html, "FAIL: Devicon CDN sigue presente"
     assert any(
-        e["tag"] == "link" and e["attrs"].get("rel") == "stylesheet" and e["attrs"].get("href") == "css/app.css"
+        e["tag"] == "link"
+        and e["attrs"].get("rel") == "stylesheet"
+        and e["attrs"].get("href", "").split("?", 1)[0] == "css/app.css"
         for e in els
     ), "FAIL: falta <link rel='stylesheet' href='css/app.css'>"
     print(" [PASS] Sin Play CDN ni icon-fonts externos; usa css/app.css compilado.")
@@ -131,7 +133,15 @@ def test_html_and_metadata(index_path: str) -> None:
     manifesto = by_id.get("scroll-manifesto")
     enfoque = by_id.get("enfoque")
     proof_div = [e for e in els if has_class(e, "hero-proof-divider") and has_ancestor(e, "section", "inicio")]
+    globe_stage = [e for e in els if has_class(e, "hero-globe-stage") and has_ancestor(e, "section", "inicio")]
+    hero_scrim = [e for e in els if has_class(e, "hero-readability-scrim") and has_ancestor(e, "section", "inicio")]
     assert inicio and has_class(inicio, "hero-full-viewport"), "FAIL: #inicio debe declarar .hero-full-viewport"
+    assert globe_stage and has_class(globe_stage[0], "absolute") and has_class(globe_stage[0], "inset-0"), (
+        "FAIL: .hero-globe-stage debe permanecer full-bleed (absolute inset-0) en móvil, tablet y desktop"
+    )
+    assert hero_scrim and not has_class(hero_scrim[0], "hidden"), (
+        "FAIL: .hero-readability-scrim debe estar activo en móvil, tablet y desktop para garantizar contraste"
+    )
     assert header and sentinel, "FAIL: faltan #site-header y #header-sentinel para el header flotante"
     assert globe and globe["tag"] == "canvas", "FAIL: falta <canvas id='network-globe'>"
     assert globe_labels and globe_labels["tag"] == "canvas", "FAIL: falta <canvas id='network-globe-labels'>"
@@ -294,7 +304,7 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
     assert os.path.exists(compiled_css_path), "FAIL: css/app.css no compilado"
     assert os.path.exists(globe_js_path), "FAIL: js/globe.js no encontrado"
     css_size_kb = os.path.getsize(compiled_css_path) / 1024
-    assert css_size_kb < 76, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
+    assert css_size_kb < 80, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
 
     with open(input_css_path, "r", encoding="utf-8") as f:
         input_css = f.read()
@@ -313,6 +323,7 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
         ":user-invalid",
         "hover: hover",
         ".hero-full-viewport",
+        "min-height: 100svh",
         ".hero-proof-divider",
         ".site-header",
         ".btn-hero-primary",

@@ -39,18 +39,25 @@ def run_viewport_simulation() -> bool:
         drawer_w = min(320, vw * 0.82, vw - 24)
         drawer_peek = vw - drawer_w
 
-        # Hero full-viewport desktop (100dvh, min 680px) vs centered touch stage on mobile/tablet
+        # Hero full-viewport: 100dvh desktop (>=1024) & 100svh full-bleed globe behind copy on mobile/tablet (<1024)
         is_desktop_hero = vw >= 1024
-        hero_h = max(680, vh) if is_desktop_hero else None
+        hero_h = max(680, vh) if is_desktop_hero else vh
         if is_desktop_hero:
             globe_radius = max(250, min(440, min(hero_h * 0.455, vw * 0.34)))
             globe_size = globe_radius * 2
             hero_label = f"100dvh ({hero_h}px) | Globo 3D Ø{globe_size:.0f}px"
-        else:
-            stage_h = 340 if vw < 640 else 420
-            globe_radius = max(125, min(vw, stage_h) * 0.43)
+        elif vw > vh:
+            globe_radius = max(165, min(275, min(hero_h * 0.52, vw * 0.33)))
             globe_size = globe_radius * 2
-            hero_label = f"Stack fluido | Globo 3D Ø{globe_size:.0f}px"
+            hero_label = f"100svh landscape ({hero_h}px, detrás) | Globo 3D Ø{globe_size:.0f}px"
+        elif vw >= 640:
+            globe_radius = max(250, min(395, min(vw * 0.47, hero_h * 0.36)))
+            globe_size = globe_radius * 2
+            hero_label = f"100svh tablet ({hero_h}px, detrás) | Globo 3D Ø{globe_size:.0f}px"
+        else:
+            globe_radius = max(190, min(305, max(vw * 0.62, hero_h * 0.29)))
+            globe_size = globe_radius * 2
+            hero_label = f"100svh móvil ({hero_h}px, detrás) | Globo 3D Ø{globe_size:.0f}px"
 
         # Manifesto fixed backdrop vs scroll fallback + Capacidades 100dvh slide-timeline vs touch selector
         backdrop_mode = "fixed" if vw >= 1024 else "scroll (touch-safe)"
