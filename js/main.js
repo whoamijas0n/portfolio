@@ -154,14 +154,20 @@
       });
     }
 
+    const visibleSet = new Set();
     const io = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length) setActive(visible[0].target.id);
+        entries.forEach((e) => {
+          if (e.isIntersecting) visibleSet.add(e.target);
+          else visibleSet.delete(e.target);
+        });
+        if (!visibleSet.size) return;
+        const ranked = Array.from(visibleSet).sort(
+          (a, b) => Math.abs(a.getBoundingClientRect().top) - Math.abs(b.getBoundingClientRect().top)
+        );
+        setActive(ranked[0].id);
       },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] }
+      { rootMargin: '-20% 0px -55% 0px', threshold: [0.01, 0.1, 0.35] }
     );
 
     sections.forEach((sec) => io.observe(sec));
@@ -275,49 +281,88 @@
     else updateReveal();
   }
 
-  /* ── 5. Project Category Filter ───────────────────────────────────────── */
+  /* ── 5. Project Category Filter (WAAPI FLIP for 3-Column Grid) ────────── */
   function initProjectFilters() {
     const buttons = Array.from(document.querySelectorAll('.project-filter-btn'));
     const cards = Array.from(document.querySelectorAll('.project-card'));
     const status = document.getElementById('projects-live-status');
-    const secondaryGrid = document.getElementById('projects-secondary-grid');
     if (!buttons.length || !cards.length) return;
 
-    const ACTIVE_CLASSES = ['bg-oxblood-wash', 'border-oxblood-border', 'text-bone-ink', 'font-medium'];
-    const INACTIVE_CLASSES = ['bg-charcoal-surface', 'hover:bg-graphite-elevated', 'border-slate-hairline', 'text-stone-ink', 'hover:text-bone-ink'];
+    const cardAnimations = new WeakMap();
+    let currentCategory = buttons.find((btn) => btn.getAttribute('aria-pressed') === 'true')?.dataset.filter || 'all';
 
     function applyFilter(category) {
-      let visibleCount = 0;
-      const visibleSecondary = [];
+      const nextBtn = buttons.find((btn) => btn.dataset.filter === category) || buttons[0];
+      if (!nextBtn) return;
 
       buttons.forEach((btn) => {
-        const isActive = btn.dataset.filter === category;
-        btn.setAttribute('aria-pressed', String(isActive));
-        ACTIVE_CLASSES.forEach((c) => btn.classList.toggle(c, isActive));
-        INACTIVE_CLASSES.forEach((c) => btn.classList.toggle(c, !isActive));
-        const countBadge = btn.querySelector('span');
-        if (countBadge) {
-          countBadge.classList.toggle('text-crimson-text', isActive);
-          countBadge.classList.toggle('text-ash-muted', !isActive);
-        }
+        btn.setAttribute('aria-pressed', String(btn === nextBtn));
       });
 
+      if (category === currentCategory) return;
+      currentCategory = category;
+
+      const canFlip = !reducedMotionQuery.matches && typeof Element.prototype.animate === 'function';
+      const beforeRects = new Map();
+
+      if (canFlip) {
+        cards.forEach((card) => {
+          const running = cardAnimations.get(card);
+          if (running) {
+            running.cancel();
+            cardAnimations.delete(card);
+          }
+          if (!card.hidden) {
+            beforeRects.set(card, card.getBoundingClientRect());
+          }
+        });
+      }
+
+      let visibleCount = 0;
       cards.forEach((card) => {
         const cats = (card.dataset.categories || '').split(/\s+/);
         const match = category === 'all' || cats.includes(category);
         card.hidden = !match;
-        if (match) {
-          visibleCount += 1;
-          if (secondaryGrid && secondaryGrid.contains(card)) {
-            visibleSecondary.push(card);
-          }
-        }
+        if (match) visibleCount += 1;
       });
 
-      const wideCard = secondaryGrid?.querySelector('[data-span="wide"]');
-      if (wideCard && !wideCard.hidden) {
-        const shouldSpanFull = visibleSecondary.length % 2 === 1;
-        wideCard.classList.toggle('md:col-span-2', shouldSpanFull);
+      if (canFlip) {
+        const afterRects = new Map();
+        cards.forEach((card) => {
+          if (!card.hidden) {
+            afterRects.set(card, card.getBoundingClientRect());
+          }
+        });
+
+        let enterIndex = 0;
+        afterRects.forEach((after, card) => {
+          const before = beforeRects.get(card);
+          if (before) {
+            const dx = before.left - after.left;
+            const dy = before.top - after.top;
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+              const anim = card.animate(
+                [
+                  { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
+                  { transform: 'translate3d(0, 0, 0)' },
+                ],
+                { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+              );
+              cardAnimations.set(card, anim);
+            }
+          } else {
+            const delay = Math.min(enterIndex * 35, 110);
+            enterIndex += 1;
+            const anim = card.animate(
+              [
+                { opacity: 0, transform: 'translate3d(0, 12px, 0) scale(0.97)' },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+              ],
+              { duration: 260, delay, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }
+            );
+            cardAnimations.set(card, anim);
+          }
+        });
       }
 
       if (status) {
@@ -328,6 +373,164 @@
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
     });
+  }
+
+  /* ── 5b. Projects Live Canvas PCB Network (Exact main PCB engine, scoped to #proyectos) */
+  function initProjectsPCB() {
+    const section = document.getElementById('proyectos');
+    const canvas = document.getElementById('projects-pcb-canvas');
+    if (!section || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const RED = 'rgba(220,38,38,';
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let isVisible = false;
+    let rafId = 0;
+
+    function randRange(a, b) {
+      return a + Math.random() * (b - a);
+    }
+
+    function initPCB() {
+      nodes = [];
+      const count = Math.floor((width * height) / 18000);
+      for (let i = 0; i < count; i++) {
+        nodes.push({
+          x: randRange(0, width),
+          y: randRange(0, height),
+          r: randRange(0.5, 2.2),
+          vx: randRange(-0.15, 0.15),
+          vy: randRange(-0.15, 0.15),
+          pulse: Math.random() * Math.PI * 2,
+          pulseSpeed: randRange(0.005, 0.015),
+        });
+      }
+    }
+
+    function resize() {
+      const nextW = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+      const nextH = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const widthChanged = Math.abs(nextW - width) > 2;
+      if (!widthChanged && Math.abs(nextH - height) <= 2 && nextDpr === dpr) return;
+
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (widthChanged || !nodes.length) initPCB();
+      drawPCB(false);
+    }
+
+    function drawPCB(advance) {
+      if (!width || !height) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // Respect prefers-reduced-motion with gentle slowed drift instead of freezing (matching globe.js)
+      const motionScale = reducedMotionQuery.matches ? 0.5 : 1;
+
+      if (advance) {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx * motionScale;
+          n.y += n.vy * motionScale;
+          n.pulse += n.pulseSpeed * motionScale;
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+        }
+      }
+
+      const maxPx = Math.min(width, height) * 0.18;
+      const maxPxSq = maxPx * maxPx;
+
+      // Circuit traces (dynamic L-shaped PCB routing identical to main)
+      ctx.lineWidth = 0.6;
+      for (let a = 0; a < nodes.length; a++) {
+        const na = nodes[a];
+        for (let b = a + 1; b < nodes.length; b++) {
+          const nb = nodes[b];
+          const dx = na.x - nb.x;
+          const dy = na.y - nb.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < maxPxSq) {
+            const alpha = (1 - d2 / maxPxSq) * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(na.x, na.y);
+            if (Math.random() > 0.5) {
+              ctx.lineTo(na.x, nb.y);
+            } else {
+              ctx.lineTo(nb.x, na.y);
+            }
+            ctx.lineTo(nb.x, nb.y);
+            ctx.strokeStyle = `${RED}${alpha})`;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Nodes (pulsing solder points + outer ring pulse)
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const glow = 0.5 + 0.5 * Math.sin(n.pulse);
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * (1 + 0.3 * glow), 0, Math.PI * 2);
+        ctx.fillStyle = `${RED}${0.3 + 0.5 * glow})`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 3 * glow, 0, Math.PI * 2);
+        ctx.strokeStyle = `${RED}${0.08 * glow})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+
+    function loop() {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      drawPCB(true);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function syncRunState() {
+      if (isVisible && !document.hidden) {
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        syncRunState();
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
+    );
+    io.observe(section);
+
+    document.addEventListener('visibilitychange', syncRunState);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+    } else {
+      window.addEventListener('resize', resize, { passive: true });
+    }
+
+    const initialRect = section.getBoundingClientRect();
+    isVisible = initialRect.bottom > -120 && initialRect.top < (window.innerHeight || 900) + 120;
+    resize();
+    syncRunState();
   }
 
   /* ── 6. Capabilities Slide-Timeline & Isometric 3D Stack (Griffin) ─────── */
@@ -365,9 +568,9 @@
       'Capacidades técnicas — vista general',
       'Capa 01 de 05: Red Team y defensa',
       'Capa 02 de 05: Bases de datos',
-      'Capa 03 de 05: Virtualización Proxmox',
-      'Capa 04 de 05: Redes Cisco',
-      'Capa 05 de 05: Hardware e IoT',
+      'Capa 03 de 05: Servidores y virtualización',
+      'Capa 04 de 05: Telecomunicaciones y redes',
+      'Capa 05 de 05: Desarrollo, hardware e IoT',
     ];
 
     // Exact midpoint of each calm reading plateau + smooth mid-transition handoff thresholds
@@ -778,6 +981,599 @@
     syncLayoutMode();
   }
 
+  /* ── 6b. Kinetic Infinite Tools Ribbon (GPU Marquee + Offscreen Pause) ── */
+  function initToolsMarquee() {
+    const band = document.getElementById('tools-marquee');
+    if (!band) return;
+
+    const lanes = Array.from(band.querySelectorAll('.tools-lane'));
+    if (!lanes.length) return;
+
+    let isInView = false;
+
+    function measureShift() {
+      // Batch DOM reads before style writes (zero layout thrash)
+      const measurements = lanes.map((lane) => {
+        const track = lane.querySelector('.tools-lane-track');
+        const primaryGroup = lane.querySelector('.tools-lane-group:not([data-marquee-clone])');
+        const width = primaryGroup ? primaryGroup.getBoundingClientRect().width : 0;
+        return { track, width };
+      });
+
+      measurements.forEach(({ track, width }) => {
+        if (track && width > 0) {
+          track.style.setProperty('--marquee-shift', `-${width.toFixed(2)}px`);
+        }
+      });
+    }
+
+    function syncPlayback() {
+      const paused = !isInView || document.hidden;
+      band.classList.toggle('is-marquee-paused', paused);
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = Boolean(entries[0]?.isIntersecting);
+        syncPlayback();
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
+    );
+    io.observe(band);
+
+    document.addEventListener('visibilitychange', syncPlayback);
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => measureShift());
+      ro.observe(band);
+    } else {
+      window.addEventListener('resize', measureShift, { passive: true });
+    }
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measureShift);
+    }
+
+    measureShift();
+    syncPlayback();
+  }
+
+  /* ── 6c. Local Clock (Usulután, El Salvador UTC−6) ─────────────────────── */
+  function initLocalClock() {
+    const el = document.getElementById('profile-local-time');
+    if (!el) return;
+
+    let fmt;
+    try {
+      fmt = new Intl.DateTimeFormat('es-SV', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'America/El_Salvador',
+      });
+    } catch {
+      return;
+    }
+
+    let timer = null;
+
+    function tick() {
+      const now = new Date();
+      el.textContent = fmt.format(now);
+      el.setAttribute('datetime', now.toISOString());
+    }
+
+    function stop() {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function start() {
+      stop();
+      tick();
+      timer = window.setInterval(tick, 15000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if (!document.hidden) start();
+    else tick();
+  }
+
+  /* ── 6d. Secondary Scroll Reveals Fallback (when view-timeline missing) ─ */
+  function initViewReveals() {
+    const hasViewTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+    const targets = document.querySelectorAll('[data-reveal], .xp-ruler');
+    const paperSheet = document.querySelector('.cred-paper-sheet');
+    const credSection = document.getElementById('credenciales');
+    if (
+      (!targets.length && !paperSheet) ||
+      hasViewTimeline ||
+      reducedMotionQuery.matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      return;
+    }
+
+    targets.forEach((el) => el.classList.add('reveal-pending'));
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          target.classList.remove('reveal-pending');
+          target.classList.add('is-revealed');
+          io.unobserve(target);
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.15 }
+    );
+
+    targets.forEach((el) => io.observe(el));
+
+    if (paperSheet && credSection) {
+      paperSheet.classList.add('cred-sheet-pending');
+      credSection.classList?.add('cred-sheet-pending');
+      const sheetIo = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0]?.isIntersecting) return;
+          paperSheet.classList.add('cred-sheet-ready');
+          paperSheet.classList.remove('cred-sheet-pending');
+          credSection.classList?.add('cred-sheet-ready');
+          credSection.classList?.remove('cred-sheet-pending');
+          sheetIo.disconnect();
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.02 }
+      );
+      sheetIo.observe(credSection);
+    }
+  }
+
+  /* ── 6d-bis. Credentials Architectural Blueprint Substrate (Light Paper) ── */
+  function initCredentialsBlueprint() {
+    const section = document.getElementById('credenciales');
+    const canvas = document.getElementById('credentials-blueprint-canvas');
+    if (!section || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const forcedColorsQuery = window.matchMedia('(forced-colors: active)');
+    const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const GRAPHITE = 'rgba(74, 71, 66,';
+    const CHARCOAL = 'rgba(42, 42, 48,';
+    const CRIMSON = 'rgba(200, 50, 40,';
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let frames = [];
+    let chips = [];
+    let isVisible = false;
+    let rafId = 0;
+    let pointerX = -9999;
+    let pointerY = -9999;
+
+    function randRange(a, b) {
+      return a + Math.random() * (b - a);
+    }
+
+    function signedSpeed(min, max) {
+      const mag = randRange(min, max);
+      return Math.random() > 0.5 ? mag : -mag;
+    }
+
+    function seedScene() {
+      nodes = [];
+      frames = [];
+      chips = [];
+
+      // 1. Crimson & graphite circuit nodes (rich, visible editorial density)
+      const nodeCount = Math.min(54, Math.max(24, Math.floor((width * height) / 24000)));
+      const cols = Math.max(4, Math.round(Math.sqrt(nodeCount * (width / Math.max(height, 1)))));
+      const rows = Math.max(3, Math.ceil(nodeCount / cols));
+      const cellW = width / cols;
+      const cellH = height / rows;
+
+      for (let i = 0; i < nodeCount; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols) % rows;
+        nodes.push({
+          x: Math.min(width - 16, Math.max(16, (col + randRange(0.14, 0.86)) * cellW)),
+          y: Math.min(height - 16, Math.max(16, (row + randRange(0.14, 0.86)) * cellH)),
+          r: randRange(1.7, 3.1),
+          vx: signedSpeed(0.24, 0.46),
+          vy: signedSpeed(0.24, 0.46),
+          pulse: randRange(0, Math.PI * 2),
+          pulseSpeed: randRange(0.012, 0.024),
+          accent: i % 2 === 0 || i % 5 === 1,
+        });
+      }
+
+      // 2. Medium architectural drafting frames (cuadros técnicos en movimiento)
+      const frameCount = Math.min(18, Math.max(10, Math.floor((width * height) / 76000)));
+      for (let i = 0; i < frameCount; i++) {
+        const fw = randRange(30, 72);
+        const fh = randRange(24, 58);
+        const laneX = ((i + 0.5) / frameCount) * width + randRange(-cellW * 0.35, cellW * 0.35);
+        const laneY = randRange(height * 0.05, height * 0.92);
+        frames.push({
+          x: ((laneX % width) + width) % width,
+          y: laneY,
+          w: fw,
+          h: fh,
+          vx: signedSpeed(0.20, 0.38),
+          vy: signedSpeed(0.16, 0.32),
+          tick: randRange(6, 9),
+          accent: i % 2 === 0,
+        });
+      }
+
+      // 3. Crisp floating micro-squares ("cuadritos" de señal carmesí y grafito)
+      const chipCount = Math.min(32, Math.max(16, Math.floor((width * height) / 42000)));
+      for (let i = 0; i < chipCount; i++) {
+        chips.push({
+          x: randRange(12, Math.max(13, width - 12)),
+          y: randRange(12, Math.max(13, height - 12)),
+          size: randRange(5, 11.5),
+          vx: signedSpeed(0.28, 0.56),
+          vy: signedSpeed(0.22, 0.48),
+          pulse: randRange(0, Math.PI * 2),
+          pulseSpeed: randRange(0.014, 0.028),
+          filled: i % 3 !== 2,
+          accent: i % 3 !== 0,
+        });
+      }
+    }
+
+    function drawBlueprint(advance, now) {
+      if (!width || !height || forcedColorsQuery.matches) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // Gentle slowed drift under prefers-reduced-motion (matching globe.js & initProjectsPCB)
+      const motionScale = reducedMotionQuery.matches ? 0.45 : 1;
+
+      // 1. Crisp architectural calibration micro-grid (+)
+      const step = width >= 768 ? 56 : 48;
+      const offsetX = (width % step) * 0.5;
+      const offsetY = (height % step) * 0.5;
+      ctx.beginPath();
+      for (let gx = offsetX; gx <= width; gx += step) {
+        for (let gy = offsetY; gy <= height; gy += step) {
+          ctx.moveTo(gx - 3, gy);
+          ctx.lineTo(gx + 3, gy);
+          ctx.moveTo(gx, gy - 3);
+          ctx.lineTo(gx, gy + 3);
+        }
+      }
+      ctx.strokeStyle = `${GRAPHITE}0.145)`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // 2. Drifting technical drafting frames (cuadros arquitectónicos)
+      const margin = 28;
+      for (let i = 0; i < frames.length; i++) {
+        const f = frames[i];
+        if (advance) {
+          f.x += f.vx * motionScale;
+          f.y += f.vy * motionScale;
+          if (f.x < -f.w - margin) f.x = width + margin;
+          else if (f.x > width + margin) f.x = -f.w - margin;
+          if (f.y < -f.h - margin) f.y = height + margin;
+          else if (f.y > height + margin) f.y = -f.h - margin;
+        }
+
+        const cx = f.x + f.w * 0.5;
+        const cy = f.y + f.h * 0.5;
+        const edgeX = Math.min(1, Math.max(0, Math.min(cx + 16, width - cx + 16) / 64));
+        const edgeY = Math.min(1, Math.max(0, Math.min(cy + 16, height - cy + 16) / 64));
+        const fade = edgeX * edgeY;
+        if (fade <= 0.02) continue;
+
+        const pdx = cx - pointerX;
+        const pdy = cy - pointerY;
+        const nearBoost = pdx * pdx + pdy * pdy < 28900 ? 0.16 : 0;
+
+        if (f.accent) {
+          ctx.fillStyle = `${CRIMSON}${((0.055 + nearBoost * 0.25) * fade).toFixed(4)})`;
+          ctx.fillRect(f.x, f.y, f.w, f.h);
+        }
+
+        ctx.strokeStyle = f.accent
+          ? `${CRIMSON}${((0.26 + nearBoost) * fade).toFixed(4)})`
+          : `${GRAPHITE}${((0.23 + nearBoost) * fade).toFixed(4)})`;
+        ctx.lineWidth = 0.95;
+        ctx.strokeRect(f.x, f.y, f.w, f.h);
+
+        // Crisp corner registration brackets
+        const t = f.tick;
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y + t);
+        ctx.lineTo(f.x, f.y);
+        ctx.lineTo(f.x + t, f.y);
+        ctx.moveTo(f.x + f.w - t, f.y);
+        ctx.lineTo(f.x + f.w, f.y);
+        ctx.lineTo(f.x + f.w, f.y + t);
+        ctx.moveTo(f.x + f.w, f.y + f.h - t);
+        ctx.lineTo(f.x + f.w, f.y + f.h);
+        ctx.lineTo(f.x + f.w - t, f.y + f.h);
+        ctx.moveTo(f.x + t, f.y + f.h);
+        ctx.lineTo(f.x, f.y + f.h);
+        ctx.lineTo(f.x, f.y + f.h - t);
+        ctx.strokeStyle = f.accent
+          ? `${CRIMSON}${((0.48 + nearBoost) * fade).toFixed(4)})`
+          : `${CHARCOAL}${((0.40 + nearBoost) * fade).toFixed(4)})`;
+        ctx.lineWidth = 1.15;
+        ctx.stroke();
+
+        if (f.accent) {
+          ctx.fillStyle = `${CRIMSON}${((0.68 + nearBoost) * fade).toFixed(4)})`;
+          ctx.fillRect(f.x + 4, f.y + 4, 4, 4);
+        }
+      }
+
+      // 3. Crisp floating micro-squares ("cuadritos" carmesí y grafito)
+      for (let i = 0; i < chips.length; i++) {
+        const c = chips[i];
+        if (advance) {
+          c.x += c.vx * motionScale;
+          c.y += c.vy * motionScale;
+          c.pulse += c.pulseSpeed * motionScale;
+          if (c.x < -16) c.x = width + 16;
+          else if (c.x > width + 16) c.x = -16;
+          if (c.y < -16) c.y = height + 16;
+          else if (c.y > height + 16) c.y = -16;
+        }
+        const glow = advance ? 0.5 + 0.5 * Math.sin(c.pulse) : 0.7;
+        const half = c.size * 0.5;
+        if (c.filled) {
+          ctx.fillStyle = c.accent
+            ? `${CRIMSON}${(0.22 + 0.30 * glow).toFixed(4)})`
+            : `${CHARCOAL}${(0.16 + 0.18 * glow).toFixed(4)})`;
+          ctx.fillRect(c.x - half, c.y - half, c.size, c.size);
+        } else {
+          ctx.strokeStyle = c.accent
+            ? `${CRIMSON}${(0.34 + 0.32 * glow).toFixed(4)})`
+            : `${CHARCOAL}${(0.24 + 0.22 * glow).toFixed(4)})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(c.x - half, c.y - half, c.size, c.size);
+        }
+      }
+
+      // 4. Deterministic orthogonal L-traces + crisp square crimson signal packets
+      if (advance) {
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx * motionScale;
+          n.y += n.vy * motionScale;
+          n.pulse += n.pulseSpeed * motionScale;
+          if (n.x < 14) {
+            n.x = 14;
+            n.vx = Math.abs(n.vx);
+          } else if (n.x > width - 14) {
+            n.x = width - 14;
+            n.vx = -Math.abs(n.vx);
+          }
+          if (n.y < 14) {
+            n.y = 14;
+            n.vy = Math.abs(n.vy);
+          } else if (n.y > height - 14) {
+            n.y = height - 14;
+            n.vy = -Math.abs(n.vy);
+          }
+        }
+      }
+
+      const maxPx = Math.min(205, Math.min(width, height) * 0.23);
+      const maxPxSq = maxPx * maxPx;
+      ctx.lineWidth = 0.95;
+
+      for (let a = 0; a < nodes.length; a++) {
+        const na = nodes[a];
+        for (let b = a + 1; b < nodes.length; b++) {
+          const nb = nodes[b];
+          const dx = na.x - nb.x;
+          const dy = na.y - nb.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= maxPxSq) continue;
+
+          const strength = 1 - d2 / maxPxSq;
+          const vertFirst = ((a + b) & 1) === 0;
+          const ex = vertFirst ? na.x : nb.x;
+          const ey = vertFirst ? nb.y : na.y;
+          const isCrimsonLink = na.accent || nb.accent;
+
+          ctx.beginPath();
+          ctx.moveTo(na.x, na.y);
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(nb.x, nb.y);
+          ctx.strokeStyle = isCrimsonLink
+            ? `${CRIMSON}${(strength * 0.34).toFixed(4)})`
+            : `${GRAPHITE}${(strength * 0.24).toFixed(4)})`;
+          ctx.stroke();
+
+          if (advance && isCrimsonLink && ((a * 5 + b) % 2 === 0) && strength > 0.18) {
+            const len1 = Math.hypot(ex - na.x, ey - na.y);
+            const len2 = Math.hypot(nb.x - ex, nb.y - ey);
+            const total = len1 + len2 || 1;
+            const phase = ((now * 0.00046 * motionScale) + a * 0.17 + b * 0.31) % 1;
+            const dist = phase * total;
+            let px;
+            let py;
+            if (dist <= len1 && len1 > 0) {
+              const u = dist / len1;
+              px = na.x + (ex - na.x) * u;
+              py = na.y + (ey - na.y) * u;
+            } else {
+              const u = len2 > 0 ? (dist - len1) / len2 : 1;
+              px = ex + (nb.x - ex) * u;
+              py = ey + (nb.y - ey) * u;
+            }
+            ctx.fillStyle = `${CRIMSON}${(strength * 0.78).toFixed(4)})`;
+            ctx.fillRect(px - 2, py - 2, 4, 4);
+          }
+        }
+      }
+
+      // 5. Calibration nodes (vivid crimson oxide & graphite particles)
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const glow = advance ? 0.5 + 0.5 * Math.sin(n.pulse) : 0.7;
+        const pdx = n.x - pointerX;
+        const pdy = n.y - pointerY;
+        const nearBoost = pdx * pdx + pdy * pdy < 25600 ? 0.18 : 0;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * (1 + 0.26 * glow), 0, Math.PI * 2);
+        ctx.fillStyle = n.accent
+          ? `${CRIMSON}${Math.min(0.92, 0.42 + 0.34 * glow + nearBoost).toFixed(4)})`
+          : `${CHARCOAL}${Math.min(0.75, 0.28 + 0.22 * glow + nearBoost).toFixed(4)})`;
+        ctx.fill();
+
+        if (n.accent) {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * (2.6 + 1.4 * glow), 0, Math.PI * 2);
+          ctx.strokeStyle = `${CRIMSON}${Math.min(0.45, 0.24 * glow + nearBoost * 0.5).toFixed(4)})`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        }
+      }
+    }
+
+    function resize() {
+      const nextW = Math.max(1, Math.round(canvas.clientWidth || window.innerWidth));
+      const nextH = Math.max(1, Math.round(canvas.clientHeight || window.innerHeight));
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const widthChanged = Math.abs(nextW - width) > 2;
+      if (!widthChanged && Math.abs(nextH - height) <= 2 && nextDpr === dpr) return;
+
+      width = nextW;
+      height = nextH;
+      dpr = nextDpr;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (widthChanged || !nodes.length) seedScene();
+      drawBlueprint(false, 0);
+    }
+
+    function loop(now) {
+      if (!isVisible || document.hidden || forcedColorsQuery.matches) {
+        rafId = 0;
+        return;
+      }
+      drawBlueprint(true, now);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function syncRunState() {
+      if (forcedColorsQuery.matches) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
+      if (isVisible && !document.hidden) {
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    if (typeof section.addEventListener === 'function') {
+      section.addEventListener(
+        'pointermove',
+        (e) => {
+          if (!isVisible || reducedMotionQuery.matches || !finePointerQuery.matches) return;
+          pointerX = e.clientX;
+          pointerY = e.clientY;
+        },
+        { passive: true }
+      );
+      section.addEventListener('pointerleave', () => {
+        pointerX = -9999;
+        pointerY = -9999;
+      });
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = Boolean(entries[0]?.isIntersecting);
+        syncRunState();
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0.01 }
+    );
+    io.observe(section);
+
+    document.addEventListener('visibilitychange', syncRunState);
+    reducedMotionQuery.addEventListener('change', syncRunState);
+    forcedColorsQuery.addEventListener('change', syncRunState);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(resize);
+      ro.observe(canvas);
+    } else {
+      window.addEventListener('resize', resize, { passive: true });
+    }
+
+    const initialRect = section.getBoundingClientRect();
+    isVisible = initialRect.bottom > -120 && initialRect.top < (window.innerHeight || 900) + 120;
+    resize();
+    syncRunState();
+  }
+
+  /* ── 6e. Indexed Awards Live Preview ──────────────────────────────────── */
+  function initAwardsPreview() {
+    const rows = Array.from(document.querySelectorAll('.awards-list .award-row'));
+    const imgs = Array.from(document.querySelectorAll('.awards-frame-img'));
+    const caption = document.getElementById('awards-preview-caption');
+    const open = document.getElementById('awards-preview-open');
+    if (!rows.length || !imgs.length) return;
+
+    function setActive(i) {
+      const idx = Math.max(0, Math.min(rows.length - 1, i));
+      rows.forEach((row, k) => {
+        if (k === idx) row.setAttribute('data-active', '');
+        else row.removeAttribute('data-active');
+      });
+      imgs.forEach((img, k) => {
+        if (k === idx) img.setAttribute('data-active', '');
+        else img.removeAttribute('data-active');
+      });
+      const activeRow = rows[idx];
+      if (caption && activeRow.dataset.awardCaption) {
+        caption.textContent = activeRow.dataset.awardCaption;
+      }
+      if (open) {
+        open.dataset.diplomaIndex = String(idx);
+        const title = (activeRow.querySelector('.award-title')?.textContent || '').trim();
+        if (title) open.setAttribute('aria-label', `Ver en alta resolución: ${title}`);
+      }
+    }
+
+    rows.forEach((row, i) => {
+      row.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch') setActive(i);
+      });
+      const btn = row.querySelector('.award-open');
+      if (btn) {
+        btn.addEventListener('focus', () => setActive(i));
+      }
+    });
+
+    setActive(0);
+  }
+
   /* ── 7. Native Modal <dialog> for Diploma HD Viewer ───────────────────── */
   function initDiplomaDialog() {
     const dialog = document.getElementById('certificate-dialog');
@@ -798,23 +1594,23 @@
         width: 1600,
         height: 1236,
         alt: 'Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
-        meta: 'Junio 2026 — FLIA UGB · Usulután, El Salvador',
+        meta: 'Junio 2026 — FLIA UGB',
         title: 'Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
       },
       {
         src: 'img/coninfo.webp',
         width: 1600,
         height: 1236,
-        alt: 'Diploma oficial de Tercer Lugar Nacional CONINFO 2026 con proyecto MakeSing (ASPROC)',
+        alt: 'Diploma oficial de Tercer Lugar Nacional — CONINFO 2026 (ASPROC)',
         meta: 'Octubre 2026 — Congreso Nacional CONINFO (ASPROC)',
-        title: 'Tercer Lugar Nacional — CONINFO 2026 «MakeSing»',
+        title: 'Tercer Lugar Nacional — CONINFO 2026',
       },
       {
         src: 'img/secon.webp',
         width: 1600,
         height: 1145,
         alt: 'Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
-        meta: 'Diciembre 2025 — FLIA UGB · Proyecto ServoPipe',
+        meta: 'Diciembre 2025 — FLIA UGB',
         title: 'Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
       },
       {
@@ -822,7 +1618,7 @@
         width: 1600,
         height: 1117,
         alt: 'Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
-        meta: 'Diciembre 2025 — FLIA UGB · Proyecto FiExpress',
+        meta: 'Diciembre 2025 — FLIA UGB',
         title: 'Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
       },
     ];
@@ -1049,7 +1845,13 @@
     initScrollSpy();
     initScrollManifesto();
     initProjectFilters();
+    initProjectsPCB();
     initCapabilitiesTimeline();
+    initToolsMarquee();
+    initLocalClock();
+    initViewReveals();
+    initCredentialsBlueprint();
+    initAwardsPreview();
     initDiplomaDialog();
     initContactForm();
   });

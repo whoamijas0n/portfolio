@@ -27,7 +27,7 @@ class DOMCollector(HTMLParser):
         if self._stack:
             self._stack[-1]["children"].append(node)
         self.elements.append(node)
-        if tag not in {"meta", "link", "img", "input", "br", "hr", "source", "path", "line", "circle", "rect", "polygon", "polyline"}:
+        if tag not in {"meta", "link", "img", "input", "br", "hr", "source", "path", "line", "circle", "rect", "polygon", "polyline", "use"}:
             self._stack.append(node)
 
     def handle_endtag(self, tag: str) -> None:
@@ -156,7 +156,7 @@ def test_html_and_metadata(index_path: str) -> None:
     # 1.7 Project filters accuracy
     filter_btns = [e for e in els if e["tag"] == "button" and has_class(e, "project-filter-btn")]
     project_cards = [e for e in els if e["tag"] == "article" and has_class(e, "project-card")]
-    assert len(project_cards) == 6, f"FAIL: se esperaban 6 proyectos, encontrados {len(project_cards)}"
+    assert len(project_cards) == 9, f"FAIL: se esperaban 9 proyectos, encontrados {len(project_cards)}"
     for btn in filter_btns:
         cat = btn["attrs"].get("data-filter")
         spans = [c for c in btn["children"] if c["tag"] == "span"]
@@ -186,12 +186,85 @@ def test_html_and_metadata(index_path: str) -> None:
     assert cap_live and cap_live["attrs"].get("aria-live") == "polite", "FAIL: falta #capabilities-live-status con aria-live='polite'"
     print(" [PASS] Diapositiva timeline 100dvh (Portada + 5 capas, 5 placas isométricas 3D, riel y centinelas) verificada.")
 
+    # 1.8b Kinetic Dual-Lane Infinite Tools Ribbon (Entorno y herramientas transversales)
+    marquee = by_id.get("tools-marquee")
+    assert marquee and marquee["attrs"].get("role") == "region", "FAIL: #tools-marquee requiere role='region'"
+    assert marquee["attrs"].get("aria-labelledby") == "tools-marquee-heading", "FAIL: #tools-marquee requiere aria-labelledby='tools-marquee-heading'"
+    marquee_buttons = [e for e in els if e["tag"] == "button" and has_ancestor(e, "div", "tools-marquee")]
+    assert len(marquee_buttons) == 0, f"FAIL: no debe haber botones de control ni pausa dentro de #tools-marquee, hallados {len(marquee_buttons)}"
+    symbols = [e for e in els if e["tag"] == "symbol" and has_ancestor(e, "div", "tools-marquee")]
+    symbol_ids = {s["attrs"].get("id", "") for s in symbols}
+    assert len(symbols) == 18 and len(symbol_ids) == 18, f"FAIL: se esperaban 18 <symbol> únicos en el sprite SVG, hallados {len(symbols)}"
+    lanes = [e for e in els if "data-marquee-lane" in e["attrs"] and has_ancestor(e, "div", "tools-marquee")]
+    assert [l["attrs"]["data-marquee-lane"] for l in lanes] == ["left", "right"], "FAIL: se esperaban 2 carriles en contraflujo (left y right)"
+    primary_groups = [
+        e for e in els
+        if e["tag"] == "ul" and has_class(e, "tools-lane-group") and "data-marquee-clone" not in e["attrs"]
+        and has_ancestor(e, "div", "tools-marquee")
+    ]
+    clone_groups = [
+        e for e in els
+        if e["tag"] == "ul" and has_class(e, "tools-lane-group") and e["attrs"].get("data-marquee-clone") == "true"
+        and has_ancestor(e, "div", "tools-marquee")
+    ]
+    assert len(primary_groups) == 2, f"FAIL: se esperaban 2 grupos semánticos primarios, hallados {len(primary_groups)}"
+    assert len(clone_groups) == 4, f"FAIL: se esperaban 4 grupos clones aria-hidden (2 por carril para cobertura 4K), hallados {len(clone_groups)}"
+    for cg in clone_groups:
+        assert cg["attrs"].get("aria-hidden") == "true", "FAIL: todo grupo clon de la cinta infinita debe llevar aria-hidden='true'"
+    primary_items = [li for g in primary_groups for li in g["children"] if li["tag"] == "li"]
+    primary_names = [li["attrs"].get("data-tool-name", "") for li in primary_items]
+    assert len(primary_items) == 18 and len(set(primary_names)) == 18, (
+        f"FAIL: se esperaban 18 herramientas únicas en los grupos semánticos, halladas {len(primary_items)}"
+    )
+    for li in primary_items:
+        child_tags = [c["tag"] for c in li["children"]]
+        assert child_tags == ["svg", "span"], f"FAIL: cada herramienta debe mostrar solo icono SVG y nombre, hallado {child_tags}"
+    uses = [e for e in els if e["tag"] == "use" and has_ancestor(e, "div", "tools-marquee")]
+    assert len(uses) == 54, f"FAIL: se esperaban 54 referencias <use> (18×3), halladas {len(uses)}"
+    for u in uses:
+        href = u["attrs"].get("href", "")
+        assert href.startswith("#") and href[1:] in symbol_ids, f"FAIL: <use href='{href}'> apunta a símbolo inexistente"
+    print(" [PASS] Cinta cinética infinita de doble carril (18 iconos SVG <symbol>/<use>, solo icono+nombre, sin botones) verificada.")
+
     # 1.9 Portrait relocated to Profile & Experience + Images verification
     images = [e for e in els if e["tag"] == "img"]
     assert len(images) >= 20, f"FAIL: pocas imágenes detectadas ({len(images)})"
     portrait_imgs = [e for e in images if e["attrs"].get("src") == "img/jason.webp"]
     assert portrait_imgs and has_ancestor(portrait_imgs[0], "section", "experiencia"), (
         "FAIL: el retrato img/jason.webp debe vivir dentro de section#experiencia"
+    )
+    award_rows = [e for e in els if e["tag"] == "li" and has_class(e, "award-row")]
+    assert len(award_rows) == 4, f"FAIL: se esperaban 4 filas .award-row, halladas {len(award_rows)}"
+    btns_in_rows = [
+        e for e in els
+        if e["tag"] == "button" and has_class(e, "open-diploma-btn") and has_ancestor(e, "li")
+    ]
+    row_btn_indices = []
+    for row in award_rows:
+        matching = []
+        for b in btns_in_rows:
+            cur = b.get("parent")
+            while cur:
+                if cur is row:
+                    matching.append(b)
+                    break
+                cur = cur.get("parent")
+        assert len(matching) == 1, "FAIL: cada .award-row debe contener exactamente 1 .open-diploma-btn"
+        row_btn_indices.append(matching[0]["attrs"].get("data-diploma-index"))
+    assert row_btn_indices == ["0", "1", "2", "3"], f"FAIL: data-diploma-index esperados ['0','1','2','3'], hallados {row_btn_indices}"
+    assert "profile-local-time" in by_id, "FAIL: falta #profile-local-time para el reloj local en #experiencia"
+    assert "awards-preview-open" in by_id, "FAIL: falta #awards-preview-open para la vista previa de diplomas"
+    cred_canvas = by_id.get("credentials-blueprint-canvas")
+    assert cred_canvas and cred_canvas["tag"] == "canvas" and has_ancestor(cred_canvas, "section", "credenciales"), (
+        "FAIL: falta <canvas id='credentials-blueprint-canvas'> dentro de #credenciales"
+    )
+    cred_bg_wrappers = [e for e in els if has_class(e, "cred-bg") and has_ancestor(e, "section", "credenciales")]
+    assert cred_bg_wrappers and cred_bg_wrappers[0]["attrs"].get("aria-hidden") == "true", (
+        "FAIL: .cred-bg requiere aria-hidden='true'"
+    )
+    cred_sheets = [e for e in els if has_class(e, "cred-paper-sheet") and has_ancestor(e, "section", "credenciales")]
+    assert cred_sheets and cred_sheets[0]["attrs"].get("aria-hidden") == "true", (
+        "FAIL: .cred-paper-sheet requiere aria-hidden='true'"
     )
     for img in images:
         src = img["attrs"].get("src", "")
@@ -221,7 +294,7 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
     assert os.path.exists(compiled_css_path), "FAIL: css/app.css no compilado"
     assert os.path.exists(globe_js_path), "FAIL: js/globe.js no encontrado"
     css_size_kb = os.path.getsize(compiled_css_path) / 1024
-    assert css_size_kb < 60, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
+    assert css_size_kb < 76, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
 
     with open(input_css_path, "r", encoding="utf-8") as f:
         input_css = f.read()
@@ -253,6 +326,19 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
         ".globe-canvas",
         ".manifesto-backdrop",
         "background-attachment: fixed",
+        ".tools-ribbon-band",
+        ".tools-lane-track",
+        ".tool-ribbon-item",
+        "tools-glide-left",
+        "tools-glide-right",
+        "animation-play-state: paused",
+        "animation-duration: 96s",
+        ".cred-paper-sheet",
+        ".cred-canvas",
+        ".cred-vellum",
+        "overflow: clip",
+        "cred-folio-in",
+        "forced-colors: active",
     ):
         assert required in input_css, f"FAIL: falta regla moderna '{required}' en css/input.css"
 
@@ -262,6 +348,10 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
     assert "closedBy" in js, "FAIL: falta fallback JS de <dialog closedby>"
     assert "IntersectionObserver" in js, "FAIL: falta IntersectionObserver en js/main.js"
     assert "initCapabilitiesTimeline" in js, "FAIL: falta initCapabilitiesTimeline en js/main.js"
+    assert "initToolsMarquee" in js, "FAIL: falta initToolsMarquee en js/main.js"
+    assert "initCredentialsBlueprint" in js, "FAIL: falta initCredentialsBlueprint en js/main.js"
+    assert "--marquee-shift" in js, "FAIL: falta cálculo subpíxel --marquee-shift en js/main.js"
+    assert "visibilitychange" in js, "FAIL: falta pausa en pestaña inactiva (visibilitychange) en js/main.js"
     assert "animation-timeline: view()" in js, "FAIL: falta detección feature-check de animation-timeline en js/main.js"
     assert "webgl2" in globe_js, "FAIL: el globo debe renderizar mediante WebGL2"
     assert "webglcontextlost" in globe_js, "FAIL: el globo debe manejar webglcontextlost con fallback"

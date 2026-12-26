@@ -17,7 +17,7 @@ Presentar de forma verificable, clara y técnicamente creíble la trayectoria, p
 
 ## Positioning
 
-Combina práctica real de **ciberseguridad ofensiva y defensiva (Red Team / OSINT / Wi-Fi / BadUSB)** con **infraestructura física y virtualizada (Proxmox VE KVM/LXC, redes Cisco IOS, PostgreSQL/MariaDB)** y **hardware embebido (Raspberry Pi, ESP32, RFID, visión artificial)**, respaldado por repositorios públicos verificables, credenciales Cisco/Credly y podios en competencias técnicas (FLIA UGB 2025/2026 y CONINFO 2026).
+Combina operación práctica de **servidores, telecomunicaciones e infraestructura (Proxmox VE KVM/LXC, Docker, redes Cisco IOS, Tailscale, Linux/Windows, PostgreSQL/MariaDB/SQL Server)** con **ciberseguridad ofensiva y defensiva (Red Team / OSINT / Wi-Fi / BadUSB / SOC Tier 1 / criptografía aplicada)** y desarrollo de utilidades propias en **Go, Rust, Python y C++**, respaldado por repositorios públicos verificables, credenciales Cisco/Credly y podios en competencias técnicas.
 
 ## Operating Context
 
@@ -32,7 +32,7 @@ Combina práctica real de **ciberseguridad ofensiva y defensiva (Red Team / OSIN
 - **Idioma:** Español técnico consistente en toda la interfaz, conservando en inglés solo términos estándar y nombres propios (Red Team, OSINT, Proxmox VE, Cisco IOS, KVM/LXC, Credly).
 - **Funciones obligatorias a conservar:**
   - Descarga directa del CV (`files/cv-jason-caballero.pdf`).
-  - Filtrado de proyectos por categoría (`Todos`, `Red Team`, `IoT & Hardware`, `Dev & IA`).
+  - Filtrado de proyectos por categoría (`Todos`, `Seguridad`, `Infra y redes`, `IoT y Hardware`, `Dev e IA`).
   - Explorador técnico interactivo de capacidades y herramientas.
   - Verificación directa de credenciales Cisco/Credly con enlaces externos y estados reales (Network Technician 100%, Junior Cybersecurity Analyst 80%, Cisco Ethical Hacker en curso).
   - Galería de los 4 premios con visor modal HD accesible para los diplomas físicos.
@@ -49,21 +49,24 @@ Combina práctica real de **ciberseguridad ofensiva y defensiva (Red Team / OSIN
 
 - **Retrato y marca:** `img/jason.webp`, `img/logo.webp`.
 - **CV descargable:** `files/cv-jason-caballero.pdf`.
-- **6 proyectos verificables con repositorio:**
-  1. *DragonFly System* (`github.com/whoamijas0n/DragonFly`) — `img/projects/dragonfly-preview.webp`
-  2. *Soranin* (`github.com/whoamijas0n/Soranin`) — `img/projects/soranin-logo.webp`
-  3. *REI Hub* (`github.com/whoamijas0n/rei`) — `img/projects/rei.webp`
-  4. *ServoPipe* (`github.com/whoamijas0n/ServoPipe.git`) — `img/servopipe.webp`
-  5. *FiExpress* (`github.com/whoamijas0n/fiexpress.git`) — `img/fiexpress.webp`
-  6. *HandTalk* (`github.com/Shadow026/HandTalk.git`) — `img/projects/handtalk.webp`
-- **Experiencia laboral confirmada:** Soporte Técnico en Infraestructura Tecnológica (Freelance, Feb 2024 — Ene 2025).
-- **9 insignias Cisco/Credly locales:** `img/badges/*.png` con URLs verificables de Credly + 3 especializaciones complementarias (Platzi, Proxmox VE, PostgreSQL & MariaDB).
-- **4 reconocimientos con diplomas reales:**
+- **9 proyectos verificables con repositorio:**
+  1. *DragonFly System* (`github.com/whoamijas0n/DragonFly`) — `img/projects/dragonfly-logo.webp`
+  2. *LazyScale* (`github.com/whoamijas0n/LazyScale`) — `img/projects/lazyscale-logo.webp`
+  3. *Blockpass* (`github.com/whoamijas0n/Blockpass`) — `img/projects/blockpass-logo.webp`
+  4. *REI Hub* (`github.com/whoamijas0n/rei`) — `img/projects/rei-logo.webp`
+  5. *Soranin* (`github.com/whoamijas0n/Soranin`) — `img/projects/soranin-logo.webp`
+  6. *konnet* (`github.com/whoamijas0n/konnet`) — `img/projects/konnet-logo.webp`
+  7. *ServoPipe* (`github.com/whoamijas0n/ServoPipe`) — `img/servopipe.webp`
+  8. *FiExpress* (`github.com/whoamijas0n/fiexpress`) — `img/fiexpress.webp`
+  9. *HandTalk* (`github.com/Shadow026/HandTalk`) — `img/projects/handtalk.webp`
+- **Experiencia laboral confirmada:** Soporte Técnico en Infraestructura Tecnológica (Freelance presencial y remoto, Feb 2024 — Ene 2025: Proxmox VE, PostgreSQL/MariaDB, redes Cisco IOS, hardening Windows/Linux + Wireshark y mantenimiento físico).
+- **Credenciales Cisco/Credly y ruta de certificación:** 7 insignias únicas acreditadas en Credly + 2 rutas en curso (`Junior Cybersecurity Analyst` al 80% con 2 módulos compartidos y `Cisco Ethical Hacker`), curso verificado en Platzi (*Redes Informáticas de Internet*, Dic 2025, `platzi.com/@jasonadonayv/`) y preparación activa hacia `Cisco CCST` y `Cisco CCNA`.
+- **4 reconocimientos con diplomas reales (presentados de forma independiente, sin vincular proyectos):**
   1. 1.er Lugar Desarrollo de Software — FLIA UGB (Junio 2026) — `img/primer.*`
-  2. 3.er Lugar Nacional — CONINFO 2026 «MakeSing» (ASPROC, Octubre 2026) — `img/coninfo.*`
+  2. 3.er Lugar Nacional — CONINFO 2026 (ASPROC, Octubre 2026) — `img/coninfo.*`
   3. 2.º Lugar Automatización y Robótica — FLIA UGB (Diciembre 2025) — `img/secon.*`
   4. 3.er Lugar Automatización y Robótica — FLIA UGB (Diciembre 2025) — `img/tercero.*`
-- **Formación académica:** Ingeniería en Sistemas y Redes (UGB, 2025–Actualidad, `img/ugb.webp`), Idioma Inglés Intermedio (Academia Europea, 2025–Actualidad, `img/academiaeuropea.webp`), Bachillerato General (Instituto Nacional de Usulután, 2023–2024).
+- **Formación académica:** Ingeniería en Sistemas y Redes Informáticas (UGB, 2025–Actualidad, `img/ugb.webp`), Idioma Inglés Intermedio con Básico acreditado en Ene 2026 (Academia Europea, 2025–Actualidad, `img/academiaeuropea.webp`), Bachillerato General (Instituto Nacional de Usulután, 2023–2024).
 - **Ausencias declaradas (no fabricar):** Sin testimonios de clientes, sin artículos de blog publicados, sin dominio propio personalizado confirmado todavía.
 
 ## Product Principles

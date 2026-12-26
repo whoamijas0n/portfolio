@@ -65,15 +65,28 @@ def run_viewport_simulation() -> bool:
         proj_cols = 1 if vw < 768 else 2
         proj_card_w = (container_w - (proj_cols - 1) * 24) / proj_cols
 
-        # Diploma gallery: 1 col (<640), 2 cols (640-1023), 4 cols (>=1024)
-        diploma_cols = 1 if vw < 640 else (2 if vw < 1024 else 4)
-        diploma_card_w = (container_w - (diploma_cols - 1) * 20) / diploma_cols
+        # Diploma podium: 1 col (<640), 2 cols (640-1023), indexed list (7/12 cols) (>=1024)
+        diploma_cols = 1 if vw < 640 else (2 if vw < 1024 else 1)
+        if vw < 1024:
+            diploma_card_w = (container_w - (diploma_cols - 1) * 20) / diploma_cols
+            diploma_label = f"Diplomas ({diploma_cols} col): {diploma_card_w:.0f}px"
+        else:
+            diploma_card_w = container_w * 7 / 12
+            diploma_label = f"Diplomas (lista indexada): {diploma_card_w:.0f}px"
+
+        # Kinetic Dual-Lane Infinite Tools Ribbon (9 items/lane × 3 groups = 27 items/lane)
+        # Remaining visible strip at wrap point = 2 × single_group_w; must exceed viewport width without gap
+        avg_item_w = 215 if vw >= 768 else 168
+        single_group_w = 9 * avg_item_w
+        wrap_visible_w = 2 * single_group_w
+        ribbon_seamless = wrap_visible_w >= vw + 400
 
         ok = (
             container_w >= 280
             and globe_size >= 250
             and proj_card_w >= 280
             and diploma_card_w >= 220
+            and ribbon_seamless
             and (not is_desktop_hero or hero_h >= 680)
             and (cap_stage_usable_h is None or cap_stage_usable_h >= 552)
             and (not is_mobile_nav or drawer_peek >= 24)
@@ -83,7 +96,8 @@ def run_viewport_simulation() -> bool:
         print(
             f" {icon} [{dev['type'].upper():16}] {dev['name']} ({vw}x{vh}px)\n"
             f"    - Nav: {nav_label} | Hero: {hero_label} | Enfoque: {backdrop_mode}\n"
-            f"    - Capacidades: {stack_mode} | Proyectos ({proj_cols} col): {proj_card_w:.0f}px | Diplomas ({diploma_cols} col): {diploma_card_w:.0f}px"
+            f"    - Capacidades: {stack_mode} | Proyectos ({proj_cols} col): {proj_card_w:.0f}px | {diploma_label}\n"
+            f"    - Cinta infinita (2 carriles × 9): ciclo {single_group_w}px | cobertura al wrap {wrap_visible_w}px (> {vw}px)"
         )
         if not ok:
             all_ok = False

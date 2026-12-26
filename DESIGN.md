@@ -167,9 +167,10 @@ Paleta construida sobre **negro carbón mate, grafito arquitectónico, hueso cá
 - **8% Tinta y contraste editorial**: `bone-ink` (`#F3EFEA`) para titulares y foco, `stone-ink` (`#A6A29B`) para cuerpo de texto y `ash-muted` (`#75716B`) para metadatos secundarios.
 - **2% Acento rojizo quirúrgico**: `crimson-signal` (`#C83228`) reservado para el CTA principal, el indicador activo actual y acentos funcionales puntuales; `crimson-text` (`#E06B62`) para enlaces/énfasis inline sobre fondo oscuro; `oxblood-wash` (`#211011`) y `oxblood-border` (`#5A201D`) para estados activos o la banda del instrumento técnico.
 
-**Banda de contraste editorial (inspirada en Griffin y United Carriers):**
-- La sección de **Certificaciones, Reconocimientos y Formación** utiliza `paper-surface` (`#EDE9E2`) con `ink-on-paper` (`#141417`), `stone-on-paper` (`#4A4742`) y bordes `paper-hairline` (`#D2CCC2`).
-- **Por qué existe:** rompe la monotonía de un túnel 100% negro y permite que los diplomas físicos escaneados, insignias oficiales de Cisco/Credly y logos institucionales (UGB, Academia Europea) vivan de forma orgánica sobre papel mineral sin recuadros blancos pegados a la fuerza ni marcos neón.
+- **Banda de contraste editorial y transición «Pliego Escultórico» (inspirada en Griffin y United Carriers):**
+  - La sección `#credenciales` (**Reconocimientos, Certificaciones y Formación**) se despliega sobre `obsidian-canvas` (`#0B0B0D`) como un **pliego arquitectónico enmarcado con esquinas de `32px`** que se expande fluidamente al hacer scroll hasta ancho completo (`animation-timeline: view()` sobre `.cred-paper-sheet` y `.cred-bg` en compositor GPU, con fallback `IntersectionObserver`) y se repliega suavemente al salir hacia `#contacto` — sin franjas grises difuminadas ni cortes bruscos de 1 px.
+  - Un sustrato esquemático arquitectónico vivo (`#credentials-blueprint-canvas`, `sticky 100dvh`, `aria-hidden`) anima micro-retícula de calibración, cuadros técnicos y micro-cuadritos carmesí/grafito en deriva fluida, trazas ortogonales deterministas con paquetes cuadrados viajeros y nodos carmesí óxido (`#C83228`) con respuesta sutil al puntero, pausa automática fuera de pantalla y deriva suave desacelerada (`0.45×`) bajo `prefers-reduced-motion: reduce` (en coherencia con el globo 3D, `#proyectos` y la cinta de herramientas).
+  - **Por qué existe:** convierte el cambio oscuro ↔ claro en un gesto físico memorable y permite que diplomas físicos, insignias oficiales de Cisco/Credly y logos institucionales vivan sobre vitela mineral translúcida (`rgba(227, 222, 212, 0.76)` + `blur(10px)`) con contraste AAA (`> 13.5:1`).
 
 **Accesibilidad de contraste verificada (WCAG AA mínimo 4.5:1):**
 - `bone-ink` (`#F3EFEA`) sobre `obsidian-canvas` (`#0B0B0D`) → ~17.1:1 (AAA).
@@ -215,19 +216,21 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 | Franja Puente Editorial (inspirada en Spade)                      |
 | [Declaración técnica de 2-3 líneas con revelado progresivo scroll]|
 +-------------------------------------------------------------------+
-| Banda Proyectos (oscuro #0B0B0D — estable y sobria)               |
-| [Caso destacado 12 cols: DragonFly] + [Grilla modular 2 cols]     |
+| Banda Proyectos (oscuro #070709 — Canvas PCB animado + 3 columnas)  |
+| [Filtros con iconos SVG] + [Grilla 3×2 de cards vidrio carbón]      |
 +-------------------------------------------------------------------+
 | Banda Capacidades — Diapositiva Timeline 100dvh (Griffin)         |
 | [Izq: Riel vertical acoplable 01–05] [Der: Pila isométrica 3D +   |
 |                                       grilla de puntos y callouts]|
-| [Franja inferior: Matriz estática de herramientas base]           |
+| [Franja inferior: Cinta infinita doble carril de herramientas SVG]  |
 +-------------------------------------------------------------------+
 | Banda Perfil y Experiencia (oscuro #0B0B0D)                       |
-| [4 cols sticky: Retrato jason.webp + ficha] [8 cols: Trayectoria] |
+| [4–5 cols ficha: retrato + datos + hora local] [7–8 cols:         |
+|  declaración + regla 12 meses + ledger por dominio]               |
 +-------------------------------------------------------------------+
 | Banda Credenciales, Premios y Formación (contraste #EDE9E2)       |
-| [Galería diplomas -> <dialog>] + [Cisco Credly] + [Formación]     |
+| [Podio indexado 7 cols + vista previa sticky 5 cols -> <dialog>]  |
+| + [Cisco Credly] + [Formación]                                    |
 +-------------------------------------------------------------------+
 | Footer + Contacto (oscuro #0B0B0D)                                |
 | [4 cols: Propuesta] [3 cols: Canales] [5 cols: Formspree]         |
@@ -251,10 +254,11 @@ Arquitectura basada en una **grilla modular de 12 columnas** con contención cla
 - **Nivel 3 (Overlay / Modal nativo `<dialog>`):** `charcoal-surface` (`#141417`), borde `1px solid #3D3D46`, sombra neutra contenida (`0 24px 64px rgba(0, 0, 0, 0.65)`) y `::backdrop` oscuro semitransparente (`rgba(6, 6, 8, 0.82)`).
 
 **Movimiento y microinteracciones (presupuesto estricto — Dirección 1 «Arquitectura Viva»):**
-- **Tres momentos vivos con enfoque espacial separado** (Proyectos, Credenciales y Contacto permanecen serenos para dar contraste):
+- **Tres momentos vivos con enfoque espacial separado** (certificaciones/formación y Contacto permanecen serenos para dar contraste):
   1. **Globo interactivo de red 3D en el Hero** (United Carriers): Motor propio **WebGL2 + Shaders GLSL** sin dependencias (con fallback Canvas 2D automático), ~8,200 puntos continentales de alta precisión, iluminación atmosférica Fresnel (carmesí/oxblood + contraluz pizarra fría), anillos orbitales, 15 arcos geodésicos luminosos anclados en Usulután (`13.34°N, 88.44°W`), rotación automática continua (desacelerada suavemente en `prefers-reduced-motion`), paralaje con física de resorte, arrastre inercial (`touch-action: pan-y` en móvil) y pausa total fuera de viewport (`IntersectionObserver`).
   2. **Revelado progresivo de texto al scroll sobre fondo fijo** (Spade): 1 sola franja puente editorial entre Hero y Proyectos con fotografía arquitectónica oscura (`img/infra-backdrop.webp`), `background-attachment: fixed` en desktop y `scroll` táctil seguro en móvil/tablet.
   3. **Diapositiva Timeline 100dvh + Pila Isométrica 3D en Capacidades** (Griffin): escenario unificado `position: sticky` de pantalla completa (`560dvh` de pista con mesetas de lectura) con riel vertical acoplable (pasos completados arriba, activo al centro, pendientes abajo), 5 placas arquitectónicas SVG isométricas 30° en orden top-down (`Red Team` → `Hardware`) con callouts vectoriales en codo, `view-timeline` nativo + fallback JS y modo táctil compacto en `< 1024px`.
+- **Revelados secundarios al scroll (Perfil y Reconocimientos):** revelados progresivos ligeros con `animation-timeline: view()` en CSS nativo (retrato con `clip-path`, llenado de la regla temporal de 12 meses y entrada escalonada de filas del ledger y el podio) con fallback automático por `IntersectionObserver` (`initViewReveals`). El estado por defecto sin JS o bajo `prefers-reduced-motion: reduce` es completamente visible y estático.
 - **Curva estándar:** `cubic-bezier(0.23, 1, 0.32, 1)` (ease-out rápido y físico); duraciones `150ms`–`240ms` para controles UI, máximo `280ms` para `<dialog>`.
 - **Propiedades permitidas:** únicamente `transform` (`translate3d`/`scale`), `opacity` y cambios discretos de `border-color`/`background-color` (prohibido `transition: all` y prohibidas lecturas de layout en bucle de scroll).
 - **Gating obligatorio:** efectos de hover dentro de `@media (hover: hover) and (pointer: fine)`; soporte estricto para `@media (prefers-reduced-motion: reduce)` (globo estático arrastrable manualmente, texto puente a opacidad 1, cambio de capas sin desplazamientos).
@@ -286,21 +290,27 @@ Geometría controlada y austera (ni brutalismo de `0px` rígido en todo, ni burb
 - Secundario: cápsula translúcida con borde `1px solid rgba(243, 239, 234, 0.24)` sobre el canvas oscuro; hover con realce sutil de borde y superficie gated en `@media (hover: hover) and (pointer: fine)`.
 - Foco visible universal: `outline: 2px solid #E06B62; outline-offset: 2px;` en `:focus-visible`.
 
-### Tarjetas de proyecto (Caso destacado + Grilla modular)
-- **Caso principal (DragonFly System):** ancho completo 12 columnas (imagen en relación `16:10` sin gradientes superpuestos + columna editorial con problema, arquitectura, stack en texto mono sobrio y enlace directo a GitHub).
-- **Resto de proyectos (Soranin, REI Hub, ServoPipe, FiExpress, HandTalk):** grilla limpia de 2 columnas en desktop (`1` en móvil), misma familia cromática carbón + borde `1px`, etiqueta de categoría discreta (sin 6 colores distintos) y reconocimiento integrado con sobriedad ("2.º lugar FLIA UGB").
-- **Filtros:** botones segmentados con estado activo `oxblood-wash` + `oxblood-border` y `aria-pressed`.
+### Tarjetas de proyecto (Grilla 3×3 vidrio carbón + Canvas PCB)
+- **Fondo Canvas PCB animado (`#projects-pcb-canvas`):** motor PCB original de `main` acotado a `#proyectos` mediante capa `sticky` `100dvh` sobre `#040406`, con nodos pulsantes, anillos de soldadura y trazas ortogonales en L con reconexión dinámica por cuadro (`rgba(220,38,38)`). Se pausa automáticamente fuera de viewport (`IntersectionObserver`) y en pestañas ocultas (`visibilitychange`), y desacelera suavemente su velocidad bajo `prefers-reduced-motion: reduce` (en coherencia con el globo 3D).
+- **Filtros por categoría:** botones con iconos SVG inline (`Todos`, `Seguridad`, `Infra y redes`, `IoT y Hardware`, `Dev e IA`), estado activo en `crimson-signal` con `aria-pressed`, región `aria-live` y reordenamiento fluido mediante **FLIP en WAAPI**.
+- **Grilla simétrica de 3 columnas (`1` móvil, `2` tablet, `3` desktop):** las 9 tarjetas (`DragonFly System`, `LazyScale`, `Blockpass`, `REI Hub`, `Soranin`, `konnet`, `ServoPipe`, `FiExpress`, `HandTalk`) comparten acabado carbón translúcido (`.pj-glass` con `backdrop-filter: blur(14px)` que deja entrever las trazas PCB), cabecera visual `h-52` con degradado inferior y badges en las esquinas (emblemas oficiales de repositorio sobre retícula `.pj-emblem` para los 6 proyectos principales), elevación + barrido shimmer carmesí en GPU al hover, píldora líder destacada en `oxblood-wash` y botón `Ver repositorio` con icono GitHub SVG.
 
 ### Inspector Técnico — Diapositiva Timeline 100dvh y Pila Isométrica 3D (Artefacto firma — Griffin)
 - Experiencia full-viewport (`100dvh`, con despeje de `68px` para el header fijo) que recorre las **5 capas reales de infraestructura en orden top-down (modelo OSI/arquitectura)**: `01 Red Team y Defensa` → `02 Bases de Datos` → `03 Virtualización Proxmox VE` → `04 Telecomunicaciones Cisco` → `05 Hardware e IoT`.
 - **Desktop (`>= 1024px`):** escenario dividido con hairline vertical. A la izquierda, un riel vertical continuo con progreso carmesí (`view-timeline`), portada inicial y acoplamiento dinámico (pasos completados arriba, capítulo activo con `<dl>` al centro y pendientes abajo mediante FLIP en WAAPI). A la derecha, lienzo técnico con grilla de puntos y 5 placas arquitectónicas SVG isométricas 30° con grosor 3D, oclusión natural y líneas guía (*callouts*) en codo para la capa activa.
 - **Móvil (`< 1024px`) y `prefers-reduced-motion`:** colapsa la pista de scroll en un inspector compacto con selector táctil horizontal (`44px`), diagrama isométrico sincronizado y leyenda legible sin secuestrar el scroll vertical.
-- Fuera del escenario `100dvh` (debajo) se conserva la cuadrícula estática y escaneable de 12 herramientas transversales.
+- Fuera del escenario `100dvh` (debajo) se presenta una franja cinética full-bleed de doble carril en contraflujo infinito (`#tools-marquee`) con los 18 iconos monocromáticos SVG (`<symbol>`/`<use>`) y sus nombres en tipografía industrial `Saira`, sin botones ni chrome decorativo; se pausa automáticamente fuera de pantalla (`IntersectionObserver`), en pestaña oculta (`visibilitychange`) y al pasar el cursor con foco tipo spotlight, y desacelera suavemente su velocidad bajo `prefers-reduced-motion: reduce` (en coherencia con el globo 3D).
 
-### Banda de Credenciales y Premios (sobre `paper-surface`)
-- **Rutas Cisco / Credly:** tarjetas limpias sobre `paper-elevated` con insignia oficial sin glow, progreso numérico claro (`4 / 5 módulos` con barra sobria en `crimson-signal`), hash de verificación en `JetBrains Mono` y enlace directo a Credly.
-- **Reconocimientos y diplomas:** lista/galería limpia de los 4 premios (`FLIA 2026`, `CONINFO 2026`, `FLIA 2025 ×2`) con vista previa nítida del diploma en marco fino `paper-hairline` que abre un **`<dialog>` nativo** en alta resolución con navegación por teclado (`←`, `→`, `Esc`) y botón cerrar accesible.
-- **Formación académica:** 3 filas estructuradas con logos institucionales integrados limpiamente sobre la superficie clara.
+### Perfil y experiencia (dossier vivo)
+- **Despliegue editorial abierto** sobre `obsidian-canvas` sin cajas cerradas ni sombras.
+- **Columna izquierda (`profile-aside`):** titular `Perfil y experiencia`, retrato cuadrado (`img/jason.webp`) revelado al scroll con `clip-path`, pie con firma `whoamijas0n` y ficha `<dl>` 2×2 que incluye ubicación/coordenadas, formación, idiomas y reloj local en vivo de Usulután (`#profile-local-time`, `America/El_Salvador`, pausado en pestaña oculta).
+- **Columna derecha:** declaración técnica en `Saira` display, cabecera de rol con **regla temporal de 12 meses** (`Feb 2024 – Ene 2025`, llenado carmesí al scroll) y las 5 responsabilidades en un **ledger por dominio** (icono SVG + dominio | descripción + etiquetas `JetBrains Mono`).
+
+### Banda de Credenciales y Premios (sobre `paper-surface` — Pliego Escultórico)
+- **Transición escultórica y sustrato vivo:** pliego arquitectónico `#EDE9E2` que entra enmarcado (`32px` de radio sobre `#0B0B0D` con ligero halo cálido en hombros) y se abre a ancho completo al desplazarse (`.cred-paper-sheet` + `.cred-bg` con `animation-timeline: view()`), replegándose suavemente al salir hacia `#contacto` (y conservando silueta redondeada estática de `28px` en `prefers-reduced-motion: reduce`). El lienzo `#credentials-blueprint-canvas` combina micro-retícula, cuadros técnicos y micro-cuadritos en deriva, trazas ortogonales con paquetes cuadrados carmesí y nodos pulsantes (deriva suave `0.45×` en `prefers-reduced-motion: reduce` y soporte `forced-colors: active`).
+- **Rutas Cisco / Credly:** tarjetas de vitela mineral translúcida (`.cred-vellum`) con insignia oficial sin glow, progreso numérico claro (`4 / 5 módulos` con barra sobria en `crimson-signal`), hash de verificación en `JetBrains Mono` y enlace directo a Credly.
+- **Reconocimientos y diplomas (podio indexado):** en desktop (`>= 1024px`), lista rankeada de 7 columnas con numerales monumentales en `Saira` (`1.º`, `3.º`, `2.º`, `3.º`) y panel sticky de 5 columnas con **vista previa viva** con marcas técnicas de registro en las esquinas y transición asimétrica (`280ms` entrada / `180ms` salida) que cambia al pasar el puntero (`pointerenter`) o enfocar cada fila (`focus`), resaltando el numeral activo en `crimson-signal`. Cada fila y el botón de la vista previa abren el **`<dialog>` nativo** en alta resolución con navegación por teclado (`←`, `→`, `Esc`). En `< 1024px`, las filas se presentan como tarjetas vitela con miniatura integrada (`1` col en móvil, `2` en tablet) sin panel lateral.
+- **Formación académica:** 3 filas estructuradas sobre superficie vitela con logos institucionales integrados limpiamente.
 
 ### Formulario de contacto (Formspree)
 - `<label>` explícito y visible encima de cada campo (prohibido depender solo de `placeholder`).
