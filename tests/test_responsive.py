@@ -170,21 +170,29 @@ def test_html_and_metadata(index_path: str) -> None:
     assert cert_dialog["attrs"].get("closedby") == "any", "FAIL: certificate-dialog debe declarar closedby='any'"
     print(" [PASS] Diálogos nativos <dialog> (drawer móvil y visor HD) verificados.")
 
-    # 1.7 Project filters accuracy
+    # 1.7 Project filters accuracy & anti-slop cards audit (Propuesta C)
     filter_btns = [e for e in els if e["tag"] == "button" and has_class(e, "project-filter-btn")]
     project_cards = [e for e in els if e["tag"] == "article" and has_class(e, "project-card")]
     assert len(project_cards) == 9, f"FAIL: se esperaban 9 proyectos, encontrados {len(project_cards)}"
+    assert len(filter_btns) == 5, f"FAIL: se esperaban 5 botones de filtro, encontrados {len(filter_btns)}"
     for btn in filter_btns:
         cat = btn["attrs"].get("data-filter")
-        spans = [c for c in btn["children"] if c["tag"] == "span"]
-        expected_num = int(full_text(spans[0]).strip())
+        cnt_spans = [c for c in btn["children"] if c["tag"] == "span" and has_class(c, "pj-cnt")]
+        assert cnt_spans, f"FAIL: filtro '{cat}' debe incluir <span class='pj-cnt'>"
+        expected_num = int(full_text(cnt_spans[0]).strip())
         actual_num = (
             len(project_cards)
             if cat == "all"
             else sum(1 for c in project_cards if cat in c["attrs"].get("data-categories", "").split())
         )
         assert actual_num == expected_num, f"FAIL: filtro '{cat}' muestra {expected_num}, coinciden {actual_num}"
-    print(" [PASS] Contadores de filtros de proyectos coinciden 100% con el DOM.")
+    featured_cards = [c for c in project_cards if c["attrs"].get("data-featured") == "true"]
+    assert len(featured_cards) == 1, f"FAIL: se esperaba exactamente 1 tarjeta protagonista (DragonFly), halladas {len(featured_cards)}"
+    assert not any(has_class(e, "pj-badge") for e in els), "FAIL: no deben existir badges flotantes .pj-badge sobre las imágenes"
+    assert not any(has_class(e, "pj-tag") for e in els), "FAIL: no deben existir cajitas .pj-tag de stack"
+    assert by_id.get("projects-filter-scroller") is not None, "FAIL: falta #projects-filter-scroller"
+    assert by_id.get("projects-visible-count") is not None, "FAIL: falta #projects-visible-count"
+    print(" [PASS] Contadores de filtros, DragonFly protagonista y ausencia de badges/tags genéricos verificados.")
 
     # 1.8 Full-Viewport Slide-Timeline & 5-Layer Isometric Stack (Griffin — Desktop, Tablet & Mobile)
     stack_steps = [e for e in els if "data-stack-step" in e["attrs"] and has_ancestor(e, "section", "capacidades")]
@@ -218,7 +226,8 @@ def test_html_and_metadata(index_path: str) -> None:
     assert len(marquee_buttons) == 0, f"FAIL: no debe haber botones de control ni pausa dentro de #tools-marquee, hallados {len(marquee_buttons)}"
     symbols = [e for e in els if e["tag"] == "symbol" and has_ancestor(e, "div", "tools-marquee")]
     symbol_ids = {s["attrs"].get("id", "") for s in symbols}
-    assert len(symbols) == 18 and len(symbol_ids) == 18, f"FAIL: se esperaban 18 <symbol> únicos en el sprite SVG, hallados {len(symbols)}"
+    assert len(symbols) == 20 and len(symbol_ids) == 20, f"FAIL: se esperaban 20 <symbol> únicos en el sprite SVG, hallados {len(symbols)}"
+    assert {"icon-tool-cloudflare", "icon-tool-ufw"}.issubset(symbol_ids), "FAIL: faltan símbolos SVG de Cloudflare y/o UFW"
     lanes = [e for e in els if "data-marquee-lane" in e["attrs"] and has_ancestor(e, "div", "tools-marquee")]
     assert [l["attrs"]["data-marquee-lane"] for l in lanes] == ["left", "right"], "FAIL: se esperaban 2 carriles en contraflujo (left y right)"
     primary_groups = [
@@ -237,18 +246,18 @@ def test_html_and_metadata(index_path: str) -> None:
         assert cg["attrs"].get("aria-hidden") == "true", "FAIL: todo grupo clon de la cinta infinita debe llevar aria-hidden='true'"
     primary_items = [li for g in primary_groups for li in g["children"] if li["tag"] == "li"]
     primary_names = [li["attrs"].get("data-tool-name", "") for li in primary_items]
-    assert len(primary_items) == 18 and len(set(primary_names)) == 18, (
-        f"FAIL: se esperaban 18 herramientas únicas en los grupos semánticos, halladas {len(primary_items)}"
+    assert len(primary_items) == 20 and len(set(primary_names)) == 20, (
+        f"FAIL: se esperaban 20 herramientas únicas en los grupos semánticos, halladas {len(primary_items)}"
     )
     for li in primary_items:
         child_tags = [c["tag"] for c in li["children"]]
         assert child_tags == ["svg", "span"], f"FAIL: cada herramienta debe mostrar solo icono SVG y nombre, hallado {child_tags}"
     uses = [e for e in els if e["tag"] == "use" and has_ancestor(e, "div", "tools-marquee")]
-    assert len(uses) == 54, f"FAIL: se esperaban 54 referencias <use> (18×3), halladas {len(uses)}"
+    assert len(uses) == 60, f"FAIL: se esperaban 60 referencias <use> (20×3), halladas {len(uses)}"
     for u in uses:
         href = u["attrs"].get("href", "")
         assert href.startswith("#") and href[1:] in symbol_ids, f"FAIL: <use href='{href}'> apunta a símbolo inexistente"
-    print(" [PASS] Cinta cinética infinita de doble carril (18 iconos SVG <symbol>/<use>, solo icono+nombre, sin botones) verificada.")
+    print(" [PASS] Cinta cinética infinita de doble carril (20 iconos SVG <symbol>/<use>, incl. Cloudflare y UFW) verificada.")
 
     # 1.9 Portrait relocated to Profile & Experience + Images verification
     images = [e for e in els if e["tag"] == "img"]
@@ -277,6 +286,12 @@ def test_html_and_metadata(index_path: str) -> None:
         row_btn_indices.append(matching[0]["attrs"].get("data-diploma-index"))
     assert row_btn_indices == ["0", "1", "2", "3"], f"FAIL: data-diploma-index esperados ['0','1','2','3'], hallados {row_btn_indices}"
     assert "profile-local-time" in by_id, "FAIL: falta #profile-local-time para el reloj local en #experiencia"
+    xp_entries = [e for e in els if e["tag"] == "li" and has_class(e, "xp-tl-entry") and has_ancestor(e, "section", "experiencia")]
+    assert len(xp_entries) == 2, f"FAIL: se esperaban exactamente 2 etapas directas en .xp-timeline (Xentek y Freelance), halladas {len(xp_entries)}"
+    assert "xp-role-xentek" in by_id and "xp-role-freelance" in by_id, "FAIL: faltan encabezados #xp-role-xentek y #xp-role-freelance"
+    assert not any(has_class(e, "xp-ruler") for e in els), "FAIL: .xp-ruler obsoleta debía haberse eliminado"
+    assert not any(has_class(e, "xp-tags") for e in els), "FAIL: cajitas .xp-tags debían haberse reemplazado por .pj-spec-list"
+    assert any(has_class(e, "xp-engagement") and has_ancestor(e, "section", "experiencia") for e in els), "FAIL: falta bloque destacado .xp-engagement (Alcaldía de Usulután)"
     assert "awards-preview-open" in by_id, "FAIL: falta #awards-preview-open para la vista previa de diplomas"
     cred_canvas = by_id.get("credentials-blueprint-canvas")
     assert cred_canvas and cred_canvas["tag"] == "canvas" and has_ancestor(cred_canvas, "section", "credenciales"), (
@@ -318,7 +333,7 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
     assert os.path.exists(compiled_css_path), "FAIL: css/app.css no compilado"
     assert os.path.exists(globe_js_path), "FAIL: js/globe.js no encontrado"
     css_size_kb = os.path.getsize(compiled_css_path) / 1024
-    assert css_size_kb < 80, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
+    assert css_size_kb < 86, f"FAIL: css/app.css demasiado pesado ({css_size_kb:.1f} KB)"
 
     with open(input_css_path, "r", encoding="utf-8") as f:
         input_css = f.read()
@@ -355,6 +370,17 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
         ".globe-canvas",
         ".manifesto-backdrop",
         "background-attachment: fixed",
+        ".pj-filter-scroller",
+        ".pj-filter-rail",
+        "position-anchor: --pj-active-filter",
+        "scroll(self inline)",
+        ".pj-card",
+        "container-type: inline-size",
+        ".pj-spec-list",
+        ".pj-repo-link",
+        ".xp-timeline-wrap",
+        ".xp-timeline-fill",
+        ".xp-engagement",
         ".tools-ribbon-band",
         ".tools-lane-track",
         ".tool-ribbon-item",

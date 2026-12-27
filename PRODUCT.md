@@ -59,7 +59,9 @@ Combina operación práctica de **servidores, telecomunicaciones e infraestructu
   7. *ServoPipe* (`github.com/whoamijas0n/ServoPipe`) — `img/servopipe.webp`
   8. *FiExpress* (`github.com/whoamijas0n/fiexpress`) — `img/fiexpress.webp`
   9. *HandTalk* (`github.com/Shadow026/HandTalk`) — `img/projects/handtalk.webp`
-- **Experiencia laboral confirmada:** Soporte Técnico en Infraestructura Tecnológica (Freelance presencial y remoto, Feb 2024 — Ene 2025: Proxmox VE, PostgreSQL/MariaDB, redes Cisco IOS, hardening Windows/Linux + Wireshark y mantenimiento físico).
+- **Experiencia laboral confirmada:**
+  - **DevOps e Infraestructura — Xentek (Startup, Feb 2026 — 15 Dic 2026):** protección de endpoints en aplicaciones web Python, instalación y despliegue de apps y PostgreSQL en servidores propios con Proxmox VE mediante Cloudflare Tunnels, endurecimiento de contenedores y firewalls de host con UFW, scripts de automatización en servidores y soporte técnico en infraestructura; además de participación en equipo subcontratado para la **Alcaldía de Usulután** (desarrollo de aplicación y parte lógica de redes).
+  - **Soporte Técnico en Infraestructura Tecnológica (Freelance presencial y remoto, Feb 2024 — Ene 2025):** Proxmox VE, PostgreSQL/MariaDB, redes Cisco IOS, hardening Windows/Linux + Wireshark y mantenimiento físico.
 - **Credenciales Cisco/Credly y ruta de certificación:** 7 insignias únicas acreditadas en Credly + 2 rutas en curso (`Junior Cybersecurity Analyst` al 80% con 2 módulos compartidos y `Cisco Ethical Hacker`), curso verificado en Platzi (*Redes Informáticas de Internet*, Dic 2025, `platzi.com/@jasonadonayv/`) y preparación activa hacia `Cisco CCST` y `Cisco CCNA`.
 - **4 reconocimientos con diplomas reales (presentados de forma independiente, sin vincular proyectos):**
   1. 1.er Lugar Desarrollo de Software — FLIA UGB (Junio 2026) — `img/primer.*`

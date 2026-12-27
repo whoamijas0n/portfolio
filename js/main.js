@@ -281,17 +281,24 @@
     else updateReveal();
   }
 
-  /* ── 5. Project Category Filter (WAAPI FLIP for 3-Column Grid) ────────── */
+  /* ── 5. Project Category Filter (WAAPI FLIP + Keyboard + Scroll Fades) ── */
   function initProjectFilters() {
+    const rail = document.getElementById('projects-filter-rail');
+    const scroller = document.getElementById('projects-filter-scroller');
+    const grid = document.getElementById('projects-grid');
     const buttons = Array.from(document.querySelectorAll('.project-filter-btn'));
     const cards = Array.from(document.querySelectorAll('.project-card'));
     const status = document.getElementById('projects-live-status');
+    const visibleCountEl = document.getElementById('projects-visible-count');
     if (!buttons.length || !cards.length) return;
 
     const cardAnimations = new WeakMap();
     let currentCategory = buttons.find((btn) => btn.getAttribute('aria-pressed') === 'true')?.dataset.filter || 'all';
+    if (grid) {
+      grid.dataset.activeFilter = currentCategory;
+    }
 
-    function applyFilter(category) {
+    function applyFilter(category, { instant = false } = {}) {
       const nextBtn = buttons.find((btn) => btn.dataset.filter === category) || buttons[0];
       if (!nextBtn) return;
 
@@ -299,10 +306,23 @@
         btn.setAttribute('aria-pressed', String(btn === nextBtn));
       });
 
+      if (typeof nextBtn.scrollIntoView === 'function') {
+        try {
+          nextBtn.scrollIntoView({
+            behavior: instant || reducedMotionQuery.matches ? 'instant' : 'smooth',
+            block: 'nearest',
+            inline: 'nearest',
+            container: 'nearest',
+          });
+        } catch {
+          nextBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }
+
       if (category === currentCategory) return;
       currentCategory = category;
 
-      const canFlip = !reducedMotionQuery.matches && typeof Element.prototype.animate === 'function';
+      const canFlip = !instant && !reducedMotionQuery.matches && typeof Element.prototype.animate === 'function';
       const beforeRects = new Map();
 
       if (canFlip) {
@@ -318,6 +338,10 @@
         });
       }
 
+      if (grid) {
+        grid.dataset.activeFilter = category;
+      }
+
       let visibleCount = 0;
       cards.forEach((card) => {
         const cats = (card.dataset.categories || '').split(/\s+/);
@@ -325,6 +349,10 @@
         card.hidden = !match;
         if (match) visibleCount += 1;
       });
+
+      if (visibleCountEl) {
+        visibleCountEl.textContent = String(visibleCount);
+      }
 
       if (canFlip) {
         const afterRects = new Map();
@@ -346,19 +374,19 @@
                   { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
                   { transform: 'translate3d(0, 0, 0)' },
                 ],
-                { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
               );
               cardAnimations.set(card, anim);
             }
           } else {
-            const delay = Math.min(enterIndex * 35, 110);
+            const delay = Math.min(enterIndex * 30, 90);
             enterIndex += 1;
             const anim = card.animate(
               [
-                { opacity: 0, transform: 'translate3d(0, 12px, 0) scale(0.97)' },
+                { opacity: 0, transform: 'translate3d(0, 10px, 0) scale(0.98)' },
                 { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
               ],
-              { duration: 260, delay, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }
+              { duration: 220, delay, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' }
             );
             cardAnimations.set(card, anim);
           }
@@ -366,13 +394,56 @@
       }
 
       if (status) {
-        status.textContent = `Mostrando ${visibleCount} ${visibleCount === 1 ? 'proyecto' : 'proyectos'}.`;
+        status.textContent = `Mostrando ${visibleCount} de ${cards.length} ${visibleCount === 1 ? 'proyecto' : 'proyectos'}.`;
       }
     }
 
     buttons.forEach((btn) => {
       btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
     });
+
+    if (rail) {
+      rail.addEventListener('keydown', (event) => {
+        const currentIndex = buttons.indexOf(document.activeElement);
+        if (currentIndex === -1) return;
+
+        let targetIndex = -1;
+        if (event.key === 'ArrowRight') targetIndex = (currentIndex + 1) % buttons.length;
+        else if (event.key === 'ArrowLeft') targetIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        else if (event.key === 'Home') targetIndex = 0;
+        else if (event.key === 'End') targetIndex = buttons.length - 1;
+
+        if (targetIndex !== -1) {
+          event.preventDefault();
+          const target = buttons[targetIndex];
+          if (typeof target.focus === 'function') target.focus();
+          applyFilter(target.dataset.filter || 'all', { instant: true });
+        }
+      });
+    }
+
+    // Fallback scrollability edge fades when CSS scroll-driven animation-timeline is unavailable
+    if (
+      scroller &&
+      typeof IntersectionObserver !== 'undefined' &&
+      !window.CSS?.supports?.('animation-timeline', 'scroll(self inline)')
+    ) {
+      const firstBtn = buttons[0];
+      const lastBtn = buttons[buttons.length - 1];
+      if (firstBtn && lastBtn) {
+        const fadeObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const cls = entry.target === firstBtn ? 'more-start' : 'more-end';
+              scroller.classList.toggle(cls, entry.intersectionRatio < 1);
+            }
+          },
+          { root: scroller, threshold: 1, rootMargin: '1px' }
+        );
+        fadeObserver.observe(firstBtn);
+        fadeObserver.observe(lastBtn);
+      }
+    }
   }
 
   /* ── 5b. Projects Live Canvas PCB Network (Exact main PCB engine, scoped to #proyectos) */
@@ -1086,7 +1157,7 @@
   /* ── 6d. Secondary Scroll Reveals Fallback (when view-timeline missing) ─ */
   function initViewReveals() {
     const hasViewTimeline = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
-    const targets = document.querySelectorAll('[data-reveal], .xp-ruler');
+    const targets = document.querySelectorAll('[data-reveal], .xp-timeline-wrap');
     const paperSheet = document.querySelector('.cred-paper-sheet');
     const credSection = document.getElementById('credenciales');
     if (

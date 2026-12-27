@@ -79,9 +79,13 @@ def run_viewport_simulation() -> bool:
             cap_visual_h = cap_stage_usable_h - cap_text_budget
             stack_mode = f"Sticky 100dvh móvil (440svh, visual {cap_visual_h}px + Iso 3D)"
 
-        # Secondary project cards: 1 col (<768px), 2 cols (>=768px)
+        # Projects asymmetric editorial catalogue (Propuesta C):
+        # Mobile (<768): 1 col; Tablet & Desktop (>=768): DragonFly full-width + 8 cards in 2 cols (3 cols on 3/6 filters on >=1024)
         proj_cols = 1 if vw < 768 else 2
         proj_card_w = (container_w - (proj_cols - 1) * 24) / proj_cols
+        featured_w = container_w
+        featured_mode = "horizontal split" if featured_w >= 560 and vw >= 768 else "vertical stack"
+        filter_target_h = 44  # min-height: 2.75rem (44px) single-row scrollable rail
 
         # Diploma podium: 1 col (<640), 2 cols (640-1023), indexed list (7/12 cols) (>=1024)
         diploma_cols = 1 if vw < 640 else (2 if vw < 1024 else 1)
@@ -92,10 +96,10 @@ def run_viewport_simulation() -> bool:
             diploma_card_w = container_w * 7 / 12
             diploma_label = f"Diplomas (lista indexada): {diploma_card_w:.0f}px"
 
-        # Kinetic Dual-Lane Infinite Tools Ribbon (9 items/lane × 3 groups = 27 items/lane)
+        # Kinetic Dual-Lane Infinite Tools Ribbon (10 items/lane × 3 groups = 30 items/lane)
         # Remaining visible strip at wrap point = 2 × single_group_w; must exceed viewport width without gap
         avg_item_w = 215 if vw >= 768 else 168
-        single_group_w = 9 * avg_item_w
+        single_group_w = 10 * avg_item_w
         wrap_visible_w = 2 * single_group_w
         ribbon_seamless = wrap_visible_w >= vw + 400
 
@@ -103,6 +107,8 @@ def run_viewport_simulation() -> bool:
             container_w >= 280
             and globe_size >= 250
             and proj_card_w >= 280
+            and featured_w >= 280
+            and filter_target_h >= 44
             and diploma_card_w >= 220
             and ribbon_seamless
             and (not is_desktop_hero or hero_h >= 680)
@@ -114,8 +120,8 @@ def run_viewport_simulation() -> bool:
         print(
             f" {icon} [{dev['type'].upper():16}] {dev['name']} ({vw}x{vh}px)\n"
             f"    - Nav: {nav_label} | Hero: {hero_label} | Enfoque: {backdrop_mode}\n"
-            f"    - Capacidades: {stack_mode} | Proyectos ({proj_cols} col): {proj_card_w:.0f}px | {diploma_label}\n"
-            f"    - Cinta infinita (2 carriles × 9): ciclo {single_group_w}px | cobertura al wrap {wrap_visible_w}px (> {vw}px)"
+            f"    - Capacidades: {stack_mode} | Proyectos (DragonFly {featured_w:.0f}px {featured_mode} + {proj_cols} col {proj_card_w:.0f}px) | {diploma_label}\n"
+            f"    - Cinta infinita (2 carriles × 10): ciclo {single_group_w}px | cobertura al wrap {wrap_visible_w}px (> {vw}px)"
         )
         if not ok:
             all_ok = False

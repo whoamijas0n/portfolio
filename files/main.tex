@@ -1,0 +1,257 @@
+% !TEX program = pdflatex
+% ==============================================================================
+% Currículum Vitae — Jason Caballero
+% Optimizado para sistemas ATS / filtros de IA y lectura ejecutiva rápida
+% Compilable en Overleaf o TeX Live (pdfLaTeX) sin dependencias externas
+% ==============================================================================
+\documentclass[a4paper,10pt]{article}
+
+% --- Codificación, fuentes y extracción Unicode limpia para ATS / IA ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[sfdefault]{carlito}      % Sans-serif moderna y legible (métrica Calibri)
+\usepackage{inconsolata}             % Monoespaciada limpia para comandos técnicos
+\usepackage{microtype}               % Micro-tipografía y espaciado óptico
+\input{glyphtounicode}
+\pdfgentounicode=1                   % Garantiza UTF-8 limpio en pdftotext y parsers ATS/IA
+
+% --- Márgenes y geometría de página (A4, 2 páginas equilibradas) ---
+\usepackage[
+  a4paper,
+  left=1.35cm,
+  right=1.35cm,
+  top=1.15cm,
+  bottom=1.15cm
+]{geometry}
+
+% --- Paquetes de maquetación y enlaces ---
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+% --- Evitar cortes de palabra con guion (protege keywords ATS como PostgreSQL o Ciberseguridad) ---
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\sloppy
+
+% --- Paleta editorial sobria (coherente con el portfolio Obsidian Dossier) ---
+\definecolor{ink}{RGB}{20, 20, 23}           % Carbón profundo (#141417)
+\definecolor{stone}{RGB}{74, 71, 66}         % Piedra neutra (#4A4742)
+\definecolor{crimson}{RGB}{168, 36, 28}      % Carmesí óxido AA/AAA sobre blanco (#A8241C)
+\definecolor{hairline}{RGB}{210, 204, 194}   % Línea estructural sutil (#D2CCC2)
+
+% --- Metadatos PDF para indexación ATS y reclutadores ---
+\hypersetup{
+  pdftitle={CV — Jason Caballero | Infraestructura TI, DevOps, Redes Cisco y Ciberseguridad},
+  pdfauthor={Jason Caballero},
+  pdfsubject={Currículum Vitae — Ingeniería en Sistemas y Redes Informáticas},
+  pdfkeywords={DevOps, Infraestructura TI, Proxmox VE, Linux, Cisco IOS, Redes, Ciberseguridad, Red Team, SOC Tier 1, PostgreSQL, MariaDB, SQL Server, Docker, Cloudflare Tunnels, UFW, Tailscale, Headscale, Go, Rust, Python, C++, ESP32, Raspberry Pi, IoT},
+  colorlinks=true,
+  urlcolor=crimson,
+  linkcolor=ink,
+  pdfborder={0 0 0}
+}
+
+% --- Estilo global de texto y paginación ---
+\pagestyle{empty}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.12}
+
+% --- Formato de encabezados de sección (estándar ATS, una sola columna) ---
+\titleformat{\section}
+  {\normalsize\bfseries\color{ink}}
+  {}
+  {0pt}
+  {}
+  [\vspace{1.8pt}{\color{crimson}\hrule height 1pt}]
+\titlespacing*{\section}{0pt}{9.5pt}{5.5pt}
+
+% --- Separadores y macros reutilizables ---
+\newcommand{\sep}{\hspace{3.5pt}{\color{hairline}|}\hspace{3.5pt}}
+\newcommand{\subsep}{\hspace{3.2pt}{\color{stone}\textperiodcentered}\hspace{3.2pt}}
+
+% Cabecera de experiencia laboral (Cargo, Fechas, Empresa, Subtítulo)
+\newcommand{\xpheader}[4]{%
+  \vspace{1.5pt}%
+  \noindent\textbf{\normalsize #1}\hfill{\small\color{crimson}\textbf{#2}}\\[-0.5pt]%
+  {\small\color{stone}\textbf{#3} \subsep #4}\par\vspace{3pt}%
+}
+
+% Entrada de proyecto open source (Nombre, Subtítulo, URL, EtiquetaURL, Descripción, Stack)
+\newcommand{\proj}[6]{%
+  \noindent\textbf{\small #1} {\footnotesize\color{stone}--- #2}\hfill{\footnotesize\href{#3}{#4}}\\[-0.5pt]%
+  {\footnotesize #5\ {\color{stone}[\,#6\,]}}\par\vspace{4.5pt}%
+}
+
+% Listas compactas con viñeta limpia
+\newlist{cvlist}{itemize}{1}
+\setlist[cvlist]{
+  label={\color{crimson}\textbullet},
+  leftmargin=1.1em,
+  itemsep=2.4pt,
+  topsep=0pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+\begin{document}
+
+% ==============================================================================
+% PÁGINA 1 — RESUMEN EJECUTIVO, EXPERIENCIA LABORAL Y STACK TÉCNICO
+% ==============================================================================
+
+% --- Acento superior arquitectónico ---
+{\color{crimson}\hrule height 2.4pt}
+\vspace{7.5pt}
+
+% --- Encabezado principal ---
+\noindent{\fontsize{22}{25}\selectfont\bfseries Jason Caballero}
+\hfill{\small\color{stone}Usulután, El Salvador \subsep Presencial y Remoto}\\[3pt]
+{\fontsize{10.4}{13}\selectfont\bfseries\color{crimson}Infraestructura TI \& DevOps \sep Telecomunicaciones Cisco \sep Ciberseguridad Ofensiva y Defensiva}\\[5pt]
+{\fontsize{8.7}{11}\selectfont\color{stone}%
+  \mbox{\href{tel:+50375333106}{\color{ink}+503 7533 3106}}\sep
+  \mbox{\href{mailto:jasonadonayv@gmail.com}{\color{ink}jasonadonayv@gmail.com}}\sep
+  \mbox{\href{https://whoamijas0n.github.io/portfolio/}{whoamijas0n.github.io/portfolio}}\sep
+  \mbox{\href{https://github.com/whoamijas0n}{github.com/whoamijas0n}}\sep
+  \mbox{\href{https://linkedin.com/in/whoamijas0n}{linkedin.com/in/whoamijas0n}}%
+}
+\vspace{5pt}
+{\color{hairline}\hrule height 0.6pt}
+
+% --- Perfil Profesional ---
+\section*{PERFIL PROFESIONAL}
+{\fontsize{9.4}{12}\selectfont
+Estudiante de \textbf{Ingeniería en Sistemas y Redes Informáticas} con experiencia práctica en producción operando \textbf{servidores Linux y Windows, virtualización con Proxmox VE, hardening de infraestructura, bases de datos relacionales y redes Cisco IOS}. Combino administración de sistemas y \textbf{DevOps} (Docker, Cloudflare Tunnels, UFW, PostgreSQL y automatización en Bash/Python) con \textbf{ciberseguridad ofensiva y defensiva} (Red Team, OSINT, auditoría Wi-Fi 802.11, análisis con Wireshark y protección de endpoints) y desarrollo de herramientas en \textbf{Go, Rust, Python y C++}. Respaldado por \textbf{9 repositorios open source}, \textbf{7 insignias Cisco en Credly} y \textbf{4 podios} nacionales y universitarios.\par
+}
+
+% --- Experiencia Laboral ---
+\section*{EXPERIENCIA LABORAL}
+
+\xpheader{DevOps e Infraestructura}{Feb 2026 -- Dic 2026}{Xentek (Startup)}{10 meses \subsep El Salvador}
+{\fontsize{9.3}{11.8}\selectfont
+\begin{cvlist}
+  \item \textbf{Seguridad de aplicaciones y hardening de hosts:} Protegí endpoints en aplicaciones web desarrolladas en \textbf{Python}, endurecí y aislé contenedores de servicio e implementé firewalls de host con \textbf{UFW} para reducir la superficie de ataque en producción.
+  \item \textbf{Despliegue en Proxmox VE y publicación segura:} Instalé y administré aplicaciones web y bases de datos \textbf{PostgreSQL} en servidores propios sobre \textbf{Proxmox VE}, publicando servicios de forma segura mediante \textbf{Cloudflare Tunnels} sin exposición directa de puertos.
+  \item \textbf{Automatización operativa y soporte TI:} Desarrollé scripts en \textbf{Bash} y \textbf{Python} para automatizar tareas operativas en servidores \textbf{Linux} y brindé soporte técnico continuo sobre infraestructura tecnológica para sostener la continuidad operativa.
+  \item \textbf{Proyecto destacado --- Alcaldía de Usulután (subcontratación vía Xentek):} Integré el equipo técnico subcontratado en la institución para desarrollar una aplicación operativa, diseñar la arquitectura lógica de redes y desplegarla en sitio.
+\end{cvlist}
+}
+
+\vspace{6pt}
+
+\xpheader{Soporte Técnico en Infraestructura Tecnológica}{Feb 2024 -- Ene 2025}{Freelance}{12 meses \subsep Atención presencial y remota}
+{\fontsize{9.3}{11.8}\selectfont
+\begin{cvlist}
+  \item \textbf{Despliegue de servidores y virtualización:} Puse en marcha y administré nodos en \textbf{Proxmox VE}, aislando servicios en máquinas virtuales \textbf{KVM} y contenedores \textbf{LXC} sobre puentes segmentados con respaldos y recuperación ante fallos (\texttt{vzdump}).
+  \item \textbf{Operación de bases de datos en producción:} Ejecuté mantenimiento operativo en \textbf{PostgreSQL} y \textbf{MariaDB}, abarcando revisión de esquemas, depuración de consultas lentas y validación periódica de respaldos.
+  \item \textbf{Conectividad y redes Cisco:} Planifiqué subredes (\textbf{IPv4/IPv6}, \textbf{VLSM/CIDR}), segmenté enlaces LAN con \textbf{VLANs}, configuré routers y switches \textbf{Cisco IOS} con parámetros de seguridad y resolví caídas de conectividad en sitio.
+  \item \textbf{Hardening, análisis de tráfico y mantenimiento físico:} Endurecí estaciones y servidores \textbf{Linux} (Arch, Debian, Kali, Ubuntu) y \textbf{Windows}, inspeccioné tráfico con \textbf{Wireshark} para aislar anomalías e incidencias críticas, y realicé diagnóstico electrónico y mantenimiento preventivo/correctivo de equipos de cómputo y red.
+\end{cvlist}
+}
+
+% --- Habilidades Técnicas ---
+\section*{HABILIDADES TÉCNICAS}
+{\fontsize{9.3}{11.8}\selectfont
+\begin{cvlist}
+  \item \textbf{Ciberseguridad (Ofensiva y Defensiva):} Red Team, Pentesting ético, OSINT, Auditoría Wi-Fi 802.11, BadUSB / USB HID, Radiofrecuencia (RF), SOC Tier 1, Wireshark, Nmap, UFW, Hardening de hosts y contenedores, Protección de endpoints web, Criptografía aplicada (Argon2id, XChaCha20, 2FA/TOTP).
+  \item \textbf{Servidores, Virtualización y DevOps:} Proxmox VE (KVM, LXC), Docker, ZFS, \texttt{vzdump} (backups y DRP), Linux Bridge (\texttt{vmbr0} 802.1Q), Administración Linux (Arch, Debian, Kali, Ubuntu) y Windows, Automatización operativa, Git.
+  \item \textbf{Redes y Telecomunicaciones:} Cisco IOS CLI, VLANs 802.1Q, Inter-VLAN Routing, OSPF, STP, NAT/PAT, Subnetting VLSM/CIDR, IPv4/IPv6, Modelos OSI y TCP/IP, Tailscale, Headscale, Cloudflare Tunnels, NetworkManager, \texttt{iwd}.
+  \item \textbf{Bases de Datos:} PostgreSQL, MariaDB, SQL Server, Diseño relacional, Optimización de consultas (\texttt{EXPLAIN}), Índices GIN / B-Tree, PL/pgSQL, Roles RBAC, Cifrado SSL/TLS, Respaldos (dumps) y auditoría.
+  \item \textbf{Desarrollo de Software e IA:} Go (CLI/TUI), Rust, Python (FastAPI, AsyncIO, Aiohttp, OpenCV, MediaPipe, Machine Learning), C++, \mbox{C\#/.NET}, Bash Scripting, JavaScript, HTML5, CSS3.
+  \item \textbf{Hardware, Embebidos e IoT:} ESP32, Raspberry Pi (Zero 2W), Arduino, Buses serie (SPI, I2C, UART), GPIO, PWM, RFID, USB HID / RNDIS, Consolas OLED, Diagnóstico y mantenimiento electrónico.
+\end{cvlist}
+}
+
+% ==============================================================================
+% PÁGINA 2 — PROYECTOS OPEN SOURCE, CERTIFICACIONES, PREMIOS Y FORMACIÓN
+% ==============================================================================
+\clearpage
+
+% --- Proyectos Destacados (9 repositorios verificables) ---
+\section*{PROYECTOS DESTACADOS (OPEN SOURCE)}
+
+\proj{DragonFly System}{Suite modular de ciberseguridad ofensiva (Red Team)}%
+{https://github.com/whoamijas0n/DragonFly}{github.com/whoamijas0n/DragonFly}%
+{Automatiza reconocimiento Wi-Fi 802.11, captura de handshakes, inyección BadUSB/HID y pruebas de radiofrecuencia desde un entorno portátil para auditorías físicas y de perímetro.}%
+{Python, Bash, Linux, Raspberry Pi, ESP32}
+
+\proj{LazyScale}{Interfaz TUI de control para Tailscale, Headscale y Proxmox VE}%
+{https://github.com/whoamijas0n/LazyScale}{github.com/whoamijas0n/LazyScale}%
+{Binario estático que consulta la LocalAPI del túnel mesh VPN, mapea contenedores LXC y máquinas virtuales contra rutas activas y edita políticas ACL en HuJSON con vista de diferencias y respaldo previo.}%
+{Go, Tailscale, Headscale, Proxmox VE, TUI}
+
+\proj{Blockpass}{Bóveda local 100\% offline de credenciales y códigos TOTP}%
+{https://github.com/whoamijas0n/Blockpass}{github.com/whoamijas0n/Blockpass}%
+{Resguarda contraseñas, notas privadas y tokens 2FA sin nube; implementa cifrado autenticado en disco, limpieza automática del portapapeles, exportación cifrada y borrado de emergencia.}%
+{Rust, Argon2id, XChaCha20, 2FA/TOTP, Linux}
+
+\proj{REI Hub}{Terminal portátil multi-interfaz de diagnóstico de red y endpoints}%
+{https://github.com/whoamijas0n/rei}{github.com/whoamijas0n/rei}%
+{Dispositivo autónomo con pantalla OLED a 30 FPS para inspección serial de switches, triage de endpoints vía USB HID/RNDIS, acceso móvil mediante código QR y apoyo analítico asistido.}%
+{RPi Zero 2W, Python, FastAPI, SPI/I2C, GPIO}
+
+\proj{Soranin}{Framework OSINT concurrente para correlación de identidad}%
+{https://github.com/whoamijas0n/Soranin}{github.com/whoamijas0n/Soranin}%
+{Motor asíncrono que consulta múltiples fuentes públicas en paralelo para correlacionar correos y teléfonos, trazar huellas digitales y alertar sobre exposiciones en filtraciones conocidas.}%
+{Python, AsyncIO, Aiohttp, CLI}
+
+\proj{konnet}{Gestor visual de redes Wi-Fi en terminal para Linux}%
+{https://github.com/whoamijas0n/konnet}{github.com/whoamijas0n/konnet}%
+{Explora puntos de acceso en bandas 2.4 / 5 / 6 GHz, filtra señales y administra perfiles guardados con teclado o ratón detectando automáticamente el demonio de red activo sin dependencias gráficas.}%
+{Go, Linux, NetworkManager, iwd, TUI}
+
+\proj{ServoPipe}{Articulación robótica en tiempo real mediante visión artificial}%
+{https://github.com/whoamijas0n/ServoPipe}{github.com/whoamijas0n/ServoPipe}%
+{Traduce gestos de la mano en ángulos cinemáticos precisos y transmite comandos seriales de baja latencia al microcontrolador para accionar servomotores sin retardo perceptible.}%
+{Python, MediaPipe, OpenCV, ESP32, C++}
+
+\proj{FiExpress}{Sistema IoT RFID de control de asistencia y alertas}%
+{https://github.com/whoamijas0n/fiexpress}{github.com/whoamijas0n/fiexpress}%
+{Conecta lectores RFID sin contacto con un panel web administrativo y base de datos relacional para auditar horarios, generar reportes en tiempo real y disparar alertas de seguridad vía Telegram.}%
+{C\#/.NET, SQL Server, ESP32, RFID}
+
+\proj{HandTalk}{Traducción de lengua de señas con visión artificial e IA (Colaborativo)}%
+{https://github.com/Shadow026/HandTalk}{github.com/Shadow026/HandTalk}%
+{Extrae puntos anatómicos de las manos desde video en vivo y clasifica señas mediante modelos supervisados para facilitar la comunicación accesible sin hardware especializado.}%
+{Python, OpenCV, MediaPipe, Machine Learning}
+
+% --- Certificaciones y Credenciales ---
+\section*{CERTIFICACIONES Y CREDENCIALES}
+{\fontsize{9.1}{11.5}\selectfont
+\begin{cvlist}
+  \item \textbf{Network Technician Career Path} --- Cisco Networking Academy \hfill{\footnotesize\color{crimson}\textbf{Acreditado 100\%} \subsep \href{https://www.credly.com/badges/a0f29d45-c768-4df7-b4fb-e7815d6d3e98}{Verificar en Credly}}\\[-0.5pt]
+  {\footnotesize\color{stone}4 insignias acreditadas: \href{https://www.credly.com/badges/90cabeae-51ac-4fda-9b23-87b4f61bc8b6}{Networking Basics}, \href{https://www.credly.com/badges/753f77c5-e18b-4321-bdfa-96add872682a}{Networking Devices and Initial Configuration}, \href{https://www.credly.com/badges/2d357952-c9d6-402f-8784-f1b9c012c459}{Network Addressing and Basic Troubleshooting} y \href{https://www.credly.com/badges/4d6426d5-b321-4d92-9cda-71d58dc2a31a}{Network Support and Security}.}
+  \item \textbf{Junior Cybersecurity Analyst Career Path (SOC Tier 1)} --- Cisco Networking Academy \hfill{\footnotesize\color{stone}\textbf{En progreso (80\% \subsep 4/5 módulos)}}\\[-0.5pt]
+  {\footnotesize\color{stone}Insignias acreditadas adicionales: \href{https://www.credly.com/badges/748178b5-9810-43df-8d54-ac880cc71c0b}{Introduction to Cybersecurity} y \href{https://www.credly.com/badges/30174eae-0beb-47a6-a890-c50ddfe395c6}{Endpoint Security} (+2 módulos compartidos ya acreditados).}
+  \item \textbf{Redes Informáticas de Internet (10 h)} --- Platzi \hfill{\footnotesize\color{stone}\textbf{Acreditado Dic 2025} \subsep \href{https://platzi.com/@jasonadonayv/}{platzi.com/@jasonadonayv}}
+  \item \textbf{Formación activa en Cisco:} \href{https://www.credly.com/badge_templates/2aff6d71-ae6f-44cb-a8ec-5349f807d49b}{Cisco Ethical Hacker} (en curso) \subsep \textbf{Cisco CCST} Networking \& Cybersecurity \subsep \textbf{Cisco CCNA} (en preparación).
+\end{cvlist}
+}
+
+% --- Reconocimientos y Premios ---
+\section*{RECONOCIMIENTOS Y PREMIOS}
+{\fontsize{9.1}{11.5}\selectfont
+\begin{cvlist}
+  \item \textbf{1.er Lugar --- Desarrollo de Software} \subsep Feria de Logros Informáticos y Automatización (FLIA), UGB \hfill{\footnotesize\color{stone}Jun 2026}
+  \item \textbf{3.er Lugar Nacional --- CONINFO 2026} \subsep Congreso Nacional de Informática (ASPROC), representando a la UGB \hfill{\footnotesize\color{stone}Oct 2026}
+  \item \textbf{2.\textordmasculine{} Lugar --- Automatización y Robótica} \subsep Feria de Logros Informáticos y Automatización (FLIA), UGB \hfill{\footnotesize\color{stone}Dic 2025}
+  \item \textbf{3.er Lugar --- Automatización y Robótica} \subsep Feria de Logros Informáticos y Automatización (FLIA), UGB \hfill{\footnotesize\color{stone}Dic 2025}
+\end{cvlist}
+}
+
+% --- Formación Académica e Idiomas ---
+\section*{FORMACIÓN ACADÉMICA E IDIOMAS}
+{\fontsize{9.1}{11.5}\selectfont
+\begin{cvlist}
+  \item \textbf{Ingeniería en Sistemas y Redes Informáticas} --- Universidad Gerardo Barrios (UGB) \hfill{\footnotesize\color{stone}2025 -- Actualidad}
+  \item \textbf{Idioma Inglés --- Nivel Intermedio} --- Academia Europea {\footnotesize\color{stone}(Nivel Básico acreditado en Ene 2026)} \hfill{\footnotesize\color{stone}2025 -- Actualidad}
+  \item \textbf{Bachillerato General} --- Instituto Nacional de Usulután \hfill{\footnotesize\color{stone}2023 -- 2024}
+  \item \textbf{Idiomas:} Español (Nativo) \sep Inglés (Intermedio --- documentación técnica y comunicación profesional en formación continua).
+\end{cvlist}
+}
+
+\end{document}

@@ -308,7 +308,7 @@ test('Con prefers-reduced-motion mantiene el desplazamiento suave y exacto (desa
   assert.equal(h.trackRight.style.getPropertyValue('--marquee-shift'), '-1984.25px');
 });
 
-test('Integridad de index.html: 18 <symbol> SVG válidos, solo icono+nombre y cero botones', () => {
+test('Integridad de index.html: 20 <symbol> SVG válidos (incl. Cloudflare y UFW), solo icono+nombre y cero botones', () => {
   const start = INDEX_HTML.indexOf('id="tools-marquee"');
   const end = INDEX_HTML.indexOf('id="experiencia"');
   assert.ok(start !== -1 && end > start, 'Debe existir la sección #tools-marquee antes de #experiencia');
@@ -318,7 +318,10 @@ test('Integridad de index.html: 18 <symbol> SVG válidos, solo icono+nombre y ce
   assert.doesNotMatch(section, /tool-card-role|tools-carousel-markers|tools-carousel-counter/, 'No debe existir chrome genérico ni subtítulos');
 
   const symbols = [...section.matchAll(/<symbol id="(icon-tool-[a-z0-9-]+)" viewBox="([^"]+)">\s*<path\s+d="([^"]+)"\s*\/>\s*<\/symbol>/g)];
-  assert.equal(symbols.length, 18, 'Deben definirse exactamente 18 iconos en el sprite SVG');
+  assert.equal(symbols.length, 20, 'Deben definirse exactamente 20 iconos en el sprite SVG');
+  const ids = new Set(symbols.map(([, id]) => id));
+  assert.ok(ids.has('icon-tool-cloudflare'), 'Debe incluir el icono SVG de Cloudflare');
+  assert.ok(ids.has('icon-tool-ufw'), 'Debe incluir el icono SVG de UFW');
   for (const [, id, viewBox, d] of symbols) {
     assert.equal(viewBox, '0 0 24 24', `viewBox inválido en ${id}`);
     assert.ok(d.length > 80, `Path demasiado corto en ${id}`);
