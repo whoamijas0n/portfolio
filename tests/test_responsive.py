@@ -108,10 +108,17 @@ def test_html_and_metadata(index_path: str) -> None:
     assert parsed_ld.get("@type") == "Person", "FAIL: JSON-LD debe declarar @type Person"
     print(" [PASS] Metadatos canonical, Open Graph, Twitter Card y JSON-LD válidos.")
 
-    # 1.4 Landmarks, Header Navigation & Anchor Targets
+    # 1.4 Landmarks, Header Navigation, Overflow Guards & Anchor Targets
     for landmark in ("header", "main", "footer"):
         assert any(e["tag"] == landmark for e in els), f"FAIL: falta <{landmark}>"
     assert any(e["tag"] == "a" and has_class(e, "skip-link") for e in els), "FAIL: falta skip-link"
+    main_el = by_id.get("contenido-principal")
+    assert main_el and has_class(main_el, "overflow-x-clip"), "FAIL: <main> requiere overflow-x-clip (sticky-safe)"
+    for el in els:
+        classes = set(el["attrs"].get("class", "").split())
+        if "grid-cols-12" in classes:
+            bad_gaps = [c for c in classes if c.startswith("gap-x-") or (c.startswith("gap-") and not c.startswith("gap-y-"))]
+            assert not bad_gaps, f"FAIL: grid-cols-12 sin breakpoint combinado con {bad_gaps} causa overflow horizontal en móvil (<384px)"
 
     header_nav_links = [
         e for e in els

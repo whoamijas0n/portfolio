@@ -179,7 +179,7 @@
     </div>
   </dialog>
 
-  <main id="contenido-principal" class="flex-1">
+  <main id="contenido-principal" class="flex-1 overflow-x-clip">
 
     <!-- ═════════════════════════════════════════════════════════════════════
          HERO — PORTADA FULL-VIEWPORT 100dvh CON GLOBO 3D WEBGL2 (UNITED CARRIERS)
@@ -190,9 +190,9 @@
       <!-- Escenario principal: columna editorial sobre canvas 3D full-bleed en móvil, tablet y desktop -->
       <div class="hero-content-layer relative z-10 flex-1 flex items-end lg:items-center pointer-events-none">
         <div
-          class="hero-content-grid w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-8 sm:pt-36 sm:pb-12 lg:py-12 grid grid-cols-12 items-end lg:items-center">
+          class="hero-content-grid w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 pb-8 sm:pt-36 sm:pb-12 lg:py-12 grid grid-cols-1 md:grid-cols-12 items-end lg:items-center">
           <div
-            class="col-span-12 md:col-span-8 lg:col-span-7 xl:col-span-6 flex flex-col gap-5 lg:gap-6 hero-enter pointer-events-auto">
+            class="md:col-span-8 lg:col-span-7 xl:col-span-6 flex flex-col gap-5 lg:gap-6 hero-enter pointer-events-auto">
             <h1 class="type-display text-bone-ink max-w-[15.5ch]">
               Servidores, redes y ciberseguridad.
             </h1>
@@ -1829,11 +1829,11 @@
     <!-- ═════════════════════════════════════════════════════════════════════
          PERFIL Y EXPERIENCIA — DOSSIER VIVO (FICHA + TRAYECTORIA)
     ═════════════════════════════════════════════════════════════════════ -->
-    <section id="experiencia" class="section-pad">
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 grid grid-cols-12 gap-x-8 gap-y-12 lg:gap-x-14">
+    <section id="experiencia" class="section-pad overflow-x-clip">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-y-12 lg:gap-x-14">
 
         <!-- Columna izquierda: Ficha personal con retrato y reloj local -->
-        <div class="profile-aside col-span-12 lg:col-span-5 xl:col-span-4">
+        <div class="profile-aside lg:col-span-5 xl:col-span-4">
           <h2 class="type-headline text-bone-ink">Perfil y experiencia</h2>
 
           <figure class="flex flex-col gap-3.5 max-w-md sm:max-w-none">
@@ -1876,7 +1876,7 @@
         </div>
 
         <!-- Columna derecha: Declaración editorial + regla temporal + ledger -->
-        <div class="col-span-12 lg:col-span-7 xl:col-span-8 flex flex-col gap-12 lg:gap-16">
+        <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-12 lg:gap-16">
           <div class="flex flex-col gap-5" data-reveal>
             <h3 class="profile-statement">Trabajo donde se cruzan los servidores, la red y la seguridad.</h3>
             <p class="text-base sm:text-[1.0625rem] text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
@@ -2522,12 +2522,12 @@
   <!-- ═══════════════════════════════════════════════════════════════════════
        FOOTER Y CONTACTO — 3 COLUMNAS ARQUITECTÓNICAS
   ═══════════════════════════════════════════════════════════════════════ -->
-  <footer id="contacto" class="bg-obsidian-canvas text-bone-ink section-pad">
+  <footer id="contacto" class="bg-obsidian-canvas text-bone-ink section-pad overflow-x-clip">
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col gap-12">
 
-      <div class="grid grid-cols-12 gap-8 lg:gap-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-y-8 md:gap-8 lg:gap-12">
         <!-- Columna 1: Propuesta y ubicación -->
-        <div class="col-span-12 md:col-span-4 flex flex-col gap-4">
+        <div class="md:col-span-4 flex flex-col gap-4">
           <h2 class="type-headline text-bone-ink">Contacto</h2>
           <p class="text-sm sm:text-base text-stone-ink leading-relaxed max-w-[38ch]">
             Disponible para roles junior, prácticas o proyectos técnicos en servidores, telecomunicaciones,
@@ -2547,7 +2547,7 @@
         </div>
 
         <!-- Columna 2: Canales directos -->
-        <div class="col-span-12 md:col-span-3 flex flex-col gap-5">
+        <div class="md:col-span-3 flex flex-col gap-5">
           <h3 class="type-title text-bone-ink">Canales directos</h3>
           <dl class="flex flex-col gap-4">
             <div class="flex flex-col gap-0.5">
@@ -2585,7 +2585,7 @@
         </div>
 
         <!-- Columna 3: Formulario Formspree accesible -->
-        <div class="col-span-12 md:col-span-5">
+        <div class="md:col-span-5">
           <form id="contact-form" action="https://formspree.io/f/mvgwlkvj" method="POST"
             class="bg-charcoal-surface border border-slate-hairline rounded-md p-6 flex flex-col gap-5">
             <h3 class="type-title text-bone-ink">Enviar mensaje</h3>
