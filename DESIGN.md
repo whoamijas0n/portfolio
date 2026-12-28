@@ -306,7 +306,7 @@ Geometría controlada y austera (ni brutalismo de `0px` rígido en todo, ni burb
 
 ### Perfil y experiencia (dossier vivo + columna cronológica)
 - **Despliegue editorial abierto** sobre `obsidian-canvas` sin cajas cerradas ni sombras.
-- **Columna izquierda (`profile-aside`):** titular `Perfil y experiencia`, retrato cuadrado (`img/jason.webp`) revelado al scroll con `clip-path`, pie con firma limpia `whoamijas0n` (rombo carmesí + texto, sin caja) y ficha `<dl>` 2×2 que incluye ubicación/coordenadas, modalidad, idiomas y reloj local en vivo de Usulután (`#profile-local-time`, `America/El_Salvador`, pausado en pestaña oculta).
+- **Columna izquierda (`profile-aside`):** titular `Perfil y experiencia`, retrato cuadrado (`img/jason.webp`) revelado al scroll con `clip-path`, pie con firma limpia `whoamijason` (rombo carmesí + texto, sin caja) y ficha `<dl>` 2×2 que incluye ubicación/coordenadas, modalidad, idiomas y reloj local en vivo de Usulután (`#profile-local-time`, `America/El_Salvador`, pausado en pestaña oculta).
 - **Columna derecha:** declaración técnica en `Saira` display y **columna cronológica vertical continua (`.xp-timeline`)** con llenado progresivo al scroll (`scaleY`) y nodos rombo conectando directamente las dos etapas laborales: **DevOps e Infraestructura en Xentek (Feb 2026 – 15 Dic 2026)** —incluyendo bloque destacado para la subcontratación en la **Alcaldía de Usulután**— hacia **Soporte Técnico en Infraestructura Tecnológica (Freelance, Feb 2024 – Ene 2025)**. Cada responsabilidad usa un ledger limpio por dominio con **créditos técnicos planos** (`.pj-spec-list`, cero cajitas).
 
 ### Banda de Credenciales y Premios (sobre `paper-surface` — Pliego Escultórico)

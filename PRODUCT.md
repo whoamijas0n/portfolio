@@ -23,7 +23,7 @@ Combina operación práctica de **servidores, telecomunicaciones e infraestructu
 
 - Sitio web estático desplegable sin backend propio (servible con `python3 -m http.server`, GitHub Pages, Netlify o Cloudflare Pages).
 - Contacto gestionado externamente mediante **Formspree** (`https://formspree.io/f/mvgwlkvj`).
-- Insignias y certificaciones verificables externamente en **Credly** (`credly.com`) y código fuente alojado en **GitHub** (`github.com/whoamijas0n`).
+- Insignias y certificaciones verificables externamente en **Credly** (`credly.com`) y código fuente alojado en **GitHub** (`github.com/whoamijason`).
 - Navegado tanto en desktop corporativo (reclutadores e ingenieros) como en móvil (enlaces desde LinkedIn, CV PDF o QR).
 
 ## Capabilities and Constraints
@@ -41,7 +41,7 @@ Combina operación práctica de **servidores, telecomunicaciones e infraestructu
 
 ## Brand Commitments
 
-- **Nombre:** Jason Caballero (`whoamijas0n`).
+- **Nombre:** Jason Caballero (`whoamijason`).
 - **Identidad solicitada por el usuario:** Paleta rojiza con negro/carbón y banda mineral clara para credenciales/diplomas; referencias visuales confirmadas: `unitedcarriers.com`, `griffin.com` y `spade.com`.
 - **Tono:** Directo, sobrio, técnico y verídico; sin jerga exagerada de "hacker de película".
 
@@ -50,14 +50,14 @@ Combina operación práctica de **servidores, telecomunicaciones e infraestructu
 - **Retrato y marca:** `img/jason.webp`, `img/logo.webp`.
 - **CV descargable:** `files/cv-jason-caballero.pdf`.
 - **9 proyectos verificables con repositorio:**
-  1. *DragonFly System* (`github.com/whoamijas0n/DragonFly`) — `img/projects/dragonfly-logo.webp`
-  2. *LazyScale* (`github.com/whoamijas0n/LazyScale`) — `img/projects/lazyscale-logo.webp`
-  3. *Blockpass* (`github.com/whoamijas0n/Blockpass`) — `img/projects/blockpass-logo.webp`
-  4. *REI Hub* (`github.com/whoamijas0n/rei`) — `img/projects/rei-logo.webp`
-  5. *Soranin* (`github.com/whoamijas0n/Soranin`) — `img/projects/soranin-logo.webp`
-  6. *konnet* (`github.com/whoamijas0n/konnet`) — `img/projects/konnet-logo.webp`
-  7. *ServoPipe* (`github.com/whoamijas0n/ServoPipe`) — `img/servopipe.webp`
-  8. *FiExpress* (`github.com/whoamijas0n/fiexpress`) — `img/fiexpress.webp`
+  1. *DragonFly System* (`github.com/whoamijason/DragonFly`) — `img/projects/dragonfly-logo.webp`
+  2. *LazyScale* (`github.com/whoamijason/LazyScale`) — `img/projects/lazyscale-logo.webp`
+  3. *Blockpass* (`github.com/whoamijason/Blockpass`) — `img/projects/blockpass-logo.webp`
+  4. *REI Hub* (`github.com/whoamijason/rei`) — `img/projects/rei-logo.webp`
+  5. *Soranin* (`github.com/whoamijason/Soranin`) — `img/projects/soranin-logo.webp`
+  6. *konnet* (`github.com/whoamijason/konnet`) — `img/projects/konnet-logo.webp`
+  7. *ServoPipe* (`github.com/whoamijason/ServoPipe`) — `img/servopipe.webp`
+  8. *FiExpress* (`github.com/whoamijason/fiexpress`) — `img/fiexpress.webp`
   9. *HandTalk* (`github.com/Shadow026/HandTalk`) — `img/projects/handtalk.webp`
 - **Experiencia laboral confirmada:**
   - **DevOps e Infraestructura — Xentek (Startup, Feb 2026 — 15 Dic 2026):** protección de endpoints en aplicaciones web Python, instalación y despliegue de apps y PostgreSQL en servidores propios con Proxmox VE mediante Cloudflare Tunnels, endurecimiento de contenedores y firewalls de host con UFW, scripts de automatización en servidores y soporte técnico en infraestructura; además de participación en equipo subcontratado para la **Alcaldía de Usulután** (desarrollo de aplicación y parte lógica de redes).
