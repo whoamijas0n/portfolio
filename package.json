@@ -1,0 +1,20 @@
+{
+  "name": "jason-caballero-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portfolio profesional de Jason Caballero — Red Team, Telecomunicaciones e Infraestructura (Obsidian Dossier)",
+  "scripts": {
+    "dev:css": "tailwindcss -i ./css/input.css -o ./css/app.css --watch",
+    "build:css": "tailwindcss -i ./css/input.css -o ./css/app.css --minify",
+    "test:responsive": "python3 tests/test_responsive.py && python3 tests/test_viewports_simulation.py",
+    "test:carousel": "node --test tests/test_carousel_behavior.mjs",
+    "test:projects": "node --test tests/test_projects_behavior.mjs",
+    "test:capabilities": "node --test tests/test_capabilities_behavior.mjs",
+    "test:credentials": "node --test tests/test_credentials_behavior.mjs",
+    "test": "npm run test:responsive && npm run test:projects && npm run test:carousel && npm run test:capabilities && npm run test:credentials"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
