@@ -1,4 +1,45 @@
+# Dependencies
 node_modules/
-.DS_Store
+.npm/
+.cache/
+
+# AI agent skills & local tooling
+.agents/
+skills-lock.json
+.impeccable/
+
+# Logs & local environment
 *.log
-.impeccable/config.local.json
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+coverage/
+
+# LaTeX build artifacts (files/main.tex)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+
+# OS & editor files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
