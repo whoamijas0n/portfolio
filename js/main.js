@@ -8,6 +8,110 @@
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopStackQuery = window.matchMedia('(min-width: 1024px)');
 
+  /* ── 0. Embedded Static Runtime i18n Reader (0 network fetches) ───────── */
+  const DEFAULT_I18N = {
+    locale: 'es',
+    clockLocale: 'es-SV',
+    projects: {
+      showing: 'Mostrando',
+      of: 'de',
+      singular: 'proyecto',
+      plural: 'proyectos',
+    },
+    capabilities: {
+      shortNames: [
+        'Vista general',
+        'Seguridad',
+        'Persistencia',
+        'Cómputo',
+        'Conectividad',
+        'Embebidos',
+      ],
+      announcements: [
+        'Capacidades técnicas — vista general',
+        'Capa 01 de 05: Red Team y defensa',
+        'Capa 02 de 05: Bases de datos',
+        'Capa 03 de 05: Servidores y virtualización',
+        'Capa 04 de 05: Telecomunicaciones y redes',
+        'Capa 05 de 05: Desarrollo, hardware e IoT',
+      ],
+    },
+    awards: {
+      hiResPrefix: 'Ver en alta resolución:',
+    },
+    diplomas: [
+      {
+        src: 'img/primer.webp',
+        width: 1600,
+        height: 1236,
+        alt: 'Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
+        meta: 'Junio 2026 — FLIA UGB',
+        title: 'Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
+      },
+      {
+        src: 'img/coninfo.webp',
+        width: 1600,
+        height: 1236,
+        alt: 'Diploma oficial de Tercer Lugar Nacional — CONINFO 2026 (ASPROC)',
+        meta: 'Octubre 2026 — Congreso Nacional CONINFO (ASPROC)',
+        title: 'Tercer Lugar Nacional — CONINFO 2026',
+      },
+      {
+        src: 'img/secon.webp',
+        width: 1600,
+        height: 1145,
+        alt: 'Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
+        meta: 'Diciembre 2025 — FLIA UGB',
+        title: 'Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
+      },
+      {
+        src: 'img/tercero.webp',
+        width: 1600,
+        height: 1117,
+        alt: 'Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
+        meta: 'Diciembre 2025 — FLIA UGB',
+        title: 'Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
+      },
+    ],
+    form: {
+      sendingBtn: 'Enviando…',
+      sendingStatus: 'Enviando mensaje…',
+      successStatus: 'Mensaje enviado. Te responderé pronto.',
+      errorStatus: 'No se pudo enviar el mensaje. Inténtalo nuevamente o escribe a jasonadonayv@gmail.com.',
+      offlineStatus: 'Sin conexión al servidor de correo. Escribe directamente a jasonadonayv@gmail.com.',
+    },
+  };
+
+  function readRuntimeI18n() {
+    const node = document.getElementById('i18n-runtime');
+    if (!node || !node.textContent) return DEFAULT_I18N;
+    try {
+      const parsed = JSON.parse(node.textContent);
+      return {
+        locale: parsed.locale || DEFAULT_I18N.locale,
+        clockLocale: parsed.clockLocale || DEFAULT_I18N.clockLocale,
+        projects: { ...DEFAULT_I18N.projects, ...(parsed.projects || {}) },
+        capabilities: {
+          shortNames: Array.isArray(parsed.capabilities?.shortNames)
+            ? parsed.capabilities.shortNames
+            : DEFAULT_I18N.capabilities.shortNames,
+          announcements: Array.isArray(parsed.capabilities?.announcements)
+            ? parsed.capabilities.announcements
+            : DEFAULT_I18N.capabilities.announcements,
+        },
+        awards: { ...DEFAULT_I18N.awards, ...(parsed.awards || {}) },
+        diplomas: Array.isArray(parsed.diplomas) && parsed.diplomas.length
+          ? parsed.diplomas
+          : DEFAULT_I18N.diplomas,
+        form: { ...DEFAULT_I18N.form, ...(parsed.form || {}) },
+      };
+    } catch {
+      return DEFAULT_I18N;
+    }
+  }
+
+  let I18N = DEFAULT_I18N;
+
   /* ── 1. Top-Layer Exit Support Detection (Modern Web Guidance) ────────── */
   let cachedDisplayTransition;
   function canTransitionDisplay() {
@@ -394,7 +498,8 @@
       }
 
       if (status) {
-        status.textContent = `Mostrando ${visibleCount} de ${cards.length} ${visibleCount === 1 ? 'proyecto' : 'proyectos'}.`;
+        const noun = visibleCount === 1 ? I18N.projects.singular : I18N.projects.plural;
+        status.textContent = `${I18N.projects.showing} ${visibleCount} ${I18N.projects.of} ${cards.length} ${noun}.`;
       }
     }
 
@@ -637,23 +742,8 @@
       '05 / 05',
     ];
 
-    const STEP_SHORT_NAMES = [
-      'Vista general',
-      'Seguridad',
-      'Persistencia',
-      'Cómputo',
-      'Conectividad',
-      'Embebidos',
-    ];
-
-    const STEP_ANNOUNCEMENTS = [
-      'Capacidades técnicas — vista general',
-      'Capa 01 de 05: Red Team y defensa',
-      'Capa 02 de 05: Bases de datos',
-      'Capa 03 de 05: Servidores y virtualización',
-      'Capa 04 de 05: Telecomunicaciones y redes',
-      'Capa 05 de 05: Desarrollo, hardware e IoT',
-    ];
+    const STEP_SHORT_NAMES = I18N.capabilities.shortNames;
+    const STEP_ANNOUNCEMENTS = I18N.capabilities.announcements;
 
     // Exact midpoint of each calm reading plateau + smooth mid-transition handoff thresholds
     const JUMP_PROGRESS = [0.02, 0.24, 0.43, 0.62, 0.81, 0.96];
@@ -1114,7 +1204,7 @@
 
     let fmt;
     try {
-      fmt = new Intl.DateTimeFormat('es-SV', {
+      fmt = new Intl.DateTimeFormat(I18N.clockLocale || 'es-SV', {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
@@ -1626,7 +1716,7 @@
       if (open) {
         open.dataset.diplomaIndex = String(idx);
         const title = (activeRow.querySelector('.award-title')?.textContent || '').trim();
-        if (title) open.setAttribute('aria-label', `Ver en alta resolución: ${title}`);
+        if (title) open.setAttribute('aria-label', `${I18N.awards.hiResPrefix} ${title}`);
       }
     }
 
@@ -1657,40 +1747,7 @@
 
     if (!dialog || !titleEl || !metaEl || !imgEl || !triggers.length) return;
 
-    const diplomas = [
-      {
-        src: 'img/primer.webp',
-        width: 1600,
-        height: 1236,
-        alt: 'Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
-        meta: 'Junio 2026 — FLIA UGB',
-        title: 'Primer Lugar en Desarrollo de Software — FLIA UGB 2026',
-      },
-      {
-        src: 'img/coninfo.webp',
-        width: 1600,
-        height: 1236,
-        alt: 'Diploma oficial de Tercer Lugar Nacional — CONINFO 2026 (ASPROC)',
-        meta: 'Octubre 2026 — Congreso Nacional CONINFO (ASPROC)',
-        title: 'Tercer Lugar Nacional — CONINFO 2026',
-      },
-      {
-        src: 'img/secon.webp',
-        width: 1600,
-        height: 1145,
-        alt: 'Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
-        meta: 'Diciembre 2025 — FLIA UGB',
-        title: 'Segundo Lugar en Automatización y Robótica — FLIA UGB 2025',
-      },
-      {
-        src: 'img/tercero.webp',
-        width: 1600,
-        height: 1117,
-        alt: 'Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
-        meta: 'Diciembre 2025 — FLIA UGB',
-        title: 'Tercer Lugar en Automatización y Robótica — FLIA UGB 2025',
-      },
-    ];
+    const diplomas = I18N.diplomas;
 
     let currentIndex = 0;
 
@@ -1876,10 +1933,10 @@
       if (!form.reportValidity()) return;
 
       const originalLabel = submitBtn.textContent;
-      submitBtn.textContent = 'Enviando…';
+      submitBtn.textContent = I18N.form.sendingBtn;
       submitBtn.disabled = true;
       submitBtn.setAttribute('aria-busy', 'true');
-      statusEl.textContent = 'Enviando mensaje…';
+      statusEl.textContent = I18N.form.sendingStatus;
       statusEl.className = 'text-sm text-stone-ink';
 
       try {
@@ -1890,14 +1947,14 @@
         });
         if (response.ok) {
           form.reset();
-          statusEl.textContent = 'Mensaje enviado. Te responderé pronto.';
+          statusEl.textContent = I18N.form.successStatus;
           statusEl.className = 'text-sm text-bone-ink';
         } else {
-          statusEl.textContent = 'No se pudo enviar el mensaje. Inténtalo nuevamente o escribe a jasonadonayv@gmail.com.';
+          statusEl.textContent = I18N.form.errorStatus;
           statusEl.className = 'text-sm text-crimson-text';
         }
       } catch {
-        statusEl.textContent = 'Sin conexión al servidor de correo. Escribe directamente a jasonadonayv@gmail.com.';
+        statusEl.textContent = I18N.form.offlineStatus;
         statusEl.className = 'text-sm text-crimson-text';
       } finally {
         submitBtn.textContent = originalLabel;
@@ -1907,10 +1964,38 @@
     });
   }
 
+  /* ── 9. Language Switcher Hash Preservation (ES <-> EN) ───────────────── */
+  function initLanguageSwitcher() {
+    const links = Array.from(document.querySelectorAll('a[data-lang-switch]'));
+    if (!links.length) return;
+
+    function resolveSectionHash() {
+      const currentHash = window.location?.hash || '';
+      if (currentHash && currentHash !== '#inicio') return currentHash;
+      if ((window.scrollY || 0) <= 120) return '';
+      const activeNav = document.querySelector('header nav a[aria-current="location"]');
+      const activeHref = activeNav?.getAttribute?.('href') || '';
+      return activeHref.startsWith('#') && activeHref !== '#inicio' ? activeHref : '';
+    }
+
+    links.forEach((link) => {
+      const baseHref = link.getAttribute('href') || '/';
+      link.dataset.baseHref = baseHref;
+
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const hash = resolveSectionHash();
+        link.setAttribute('href', `${baseHref}${hash}`);
+      });
+    });
+  }
+
   /* ── Boot ─────────────────────────────────────────────────────────────── */
   document.addEventListener('DOMContentLoaded', () => {
+    I18N = readRuntimeI18n();
     initFloatingHeader();
     initMobileDrawer();
+    initLanguageSwitcher();
     initScrollSpy();
     initScrollManifesto();
     initProjectFilters();

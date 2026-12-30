@@ -9,10 +9,14 @@
     content="Portafolio técnico de Jason Caballero: servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva, con proyectos en Go, Rust y Python y credenciales verificables.">
   <meta name="theme-color" content="#0B0B0D">
   <link rel="canonical" href="https://whoamijason.com/">
+  <link rel="alternate" hreflang="es" href="https://whoamijason.com/">
+  <link rel="alternate" hreflang="en" href="https://whoamijason.com/en">
+  <link rel="alternate" hreflang="x-default" href="https://whoamijason.com/">
 
   <!-- Open Graph & Social Cards -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_SV">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:site_name" content="Jason Caballero">
   <meta property="og:url" content="https://whoamijason.com/">
   <meta property="og:title" content="Jason Caballero — Infraestructura, Telecomunicaciones y Ciberseguridad">
@@ -42,54 +46,71 @@
     rel="stylesheet">
 
   <!-- Compiled Tailwind CSS v4 -->
-  <link rel="stylesheet" href="css/app.css?v=2">
+  <link rel="stylesheet" href="css/app.css?v=3">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Jason Caballero",
-    "url": "https://whoamijason.com/",
-    "image": "https://whoamijason.com/img/jason.webp",
-    "jobTitle": "Estudiante de Ingeniería en Sistemas y Redes",
-    "description": "Enfocado en servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva.",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Usulután",
-      "addressCountry": "SV"
-    },
-    "affiliation": {
-      "@type": "CollegeOrUniversity",
-      "name": "Universidad Gerardo Barrios"
-    },
-    "sameAs": [
-      "https://github.com/whoamijason",
-      "https://linkedin.com/in/whoamijason"
-    ],
-    "knowsAbout": [
-      "Servidores e Infraestructura TI",
-      "Telecomunicaciones Cisco",
-      "Ciberseguridad Ofensiva y Defensiva",
-      "Proxmox VE",
-      "PostgreSQL",
-      "MariaDB",
-      "SQL Server",
-      "Linux",
-      "Go",
-      "Rust",
-      "Python",
-      "Tailscale",
-      "Cloudflare Tunnels",
-      "UFW",
-      "Docker",
-      "IoT y Hardware Embebido"
-    ]
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jason Caballero",
+  "url": "https://whoamijason.com/",
+  "image": "https://whoamijason.com/img/jason.webp",
+  "jobTitle": "Estudiante de Ingeniería en Sistemas y Redes",
+  "description": "Enfocado en servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva.",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Usulután",
+    "addressCountry": "SV"
+  },
+  "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "Universidad Gerardo Barrios"
+  },
+  "sameAs": [
+    "https://github.com/whoamijason",
+    "https://www.linkedin.com/in/whoamijason/?locale=es-ES"
+  ],
+  "knowsAbout": [
+    "Servidores e Infraestructura TI",
+    "Telecomunicaciones Cisco",
+    "Ciberseguridad Ofensiva y Defensiva",
+    "Proxmox VE",
+    "PostgreSQL",
+    "MariaDB",
+    "SQL Server",
+    "Linux",
+    "Go",
+    "Rust",
+    "Python",
+    "Tailscale",
+    "Cloudflare Tunnels",
+    "UFW",
+    "Docker",
+    "IoT y Hardware Embebido"
+  ]
+}
   </script>
 
+  <!-- Progressive Speculative Prefetch for Instant Locale Switching -->
+  <script type="speculationrules">
+{
+  "tag": "locale-switch",
+  "prefetch": [
+    {
+      "urls": [
+        "/en"
+      ],
+      "eagerness": "moderate"
+    }
+  ]
+}
+  </script>
+
+  <script id="i18n-runtime" type="application/json">{"locale":"es","clockLocale":"es-SV","projects":{"showing":"Mostrando","of":"de","singular":"proyecto","plural":"proyectos"},"capabilities":{"shortNames":["Vista general","Seguridad","Persistencia","Cómputo","Conectividad","Embebidos"],"announcements":["Capacidades técnicas — vista general","Capa 01 de 05: Red Team y defensa","Capa 02 de 05: Bases de datos","Capa 03 de 05: Servidores y virtualización","Capa 04 de 05: Telecomunicaciones y redes","Capa 05 de 05: Desarrollo, hardware e IoT"]},"awards":{"hiResPrefix":"Ver en alta resolución:"},"diplomas":[{"src":"img/primer.webp","width":1600,"height":1236,"alt":"Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026","meta":"Junio 2026 — FLIA UGB","title":"Primer Lugar en Desarrollo de Software — FLIA UGB 2026"},{"src":"img/coninfo.webp","width":1600,"height":1236,"alt":"Diploma oficial de Tercer Lugar Nacional — CONINFO 2026 (ASPROC)","meta":"Octubre 2026 — Congreso Nacional CONINFO (ASPROC)","title":"Tercer Lugar Nacional — CONINFO 2026"},{"src":"img/secon.webp","width":1600,"height":1145,"alt":"Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025","meta":"Diciembre 2025 — FLIA UGB","title":"Segundo Lugar en Automatización y Robótica — FLIA UGB 2025"},{"src":"img/tercero.webp","width":1600,"height":1117,"alt":"Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025","meta":"Diciembre 2025 — FLIA UGB","title":"Tercer Lugar en Automatización y Robótica — FLIA UGB 2025"}],"form":{"sendingBtn":"Enviando…","sendingStatus":"Enviando mensaje…","successStatus":"Mensaje enviado. Te responderé pronto.","errorStatus":"No se pudo enviar el mensaje. Inténtalo nuevamente o escribe a jasonadonayv@gmail.com.","offlineStatus":"Sin conexión al servidor de correo. Escribe directamente a jasonadonayv@gmail.com."}}</script>
+
   <script src="js/globe.js?v=2" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js?v=3" defer></script>
 </head>
 
 <body class="relative bg-obsidian-canvas text-bone-ink min-h-dvh flex flex-col">
@@ -118,6 +139,12 @@
       </nav>
 
       <div class="flex items-center gap-2">
+        <div class="lang-switch" role="group" aria-label="Selector de idioma">
+          <span class="lang-switch-item is-active" aria-current="true" lang="es">ES</span>
+          <span class="lang-switch-divider" aria-hidden="true"></span>
+          <a href="/en" hreflang="en" lang="en" class="lang-switch-item lang-switch-link" data-lang-switch="en" aria-label="EN — View portfolio in English">EN</a>
+        </div>
+
         <a href="files/cv-jason-caballero.pdf" download class="btn-header-cv hidden sm:inline-flex">
           <svg class="w-3.5 h-3.5 text-stone-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -167,6 +194,10 @@
         </ul>
 
         <div class="mt-auto pt-6 border-t border-slate-hairline flex flex-col gap-3">
+          <div class="lang-switch-drawer" role="group" aria-label="Selector de idioma">
+            <span class="lang-switch-drawer-item is-active" aria-current="true" lang="es"><span class="type-mono-meta">ES</span><span>Español</span></span>
+            <a href="/en" hreflang="en" lang="en" class="lang-switch-drawer-item lang-switch-link" data-lang-switch="en" aria-label="EN — View portfolio in English"><span class="type-mono-meta">EN</span><span>English</span></a>
+          </div>
           <a href="files/cv-jason-caballero.pdf" download
             class="ui-control inline-flex items-center justify-center gap-2 h-11 px-4 rounded-sm bg-crimson-signal hover:bg-crimson-hover text-bone-ink text-sm font-medium">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -204,8 +235,7 @@
                 Jason Caballero — Ingeniería en Sistemas y Redes en Usulután, El Salvador.
               </p>
               <p class="text-sm sm:text-[0.95rem] text-stone-ink leading-relaxed text-pretty">
-                Enfocado en infraestructura, telecomunicaciones y seguridad ofensiva y defensiva, respaldado por
-                herramientas de código abierto y credenciales verificables.
+                Enfocado en infraestructura, telecomunicaciones y seguridad ofensiva y defensiva, respaldado por herramientas de código abierto y credenciales verificables.
               </p>
             </div>
 
@@ -250,7 +280,7 @@
               <div class="flex items-center gap-4 text-xs sm:text-sm">
                 <a href="https://github.com/whoamijason" target="_blank" rel="noopener noreferrer"
                   class="text-stone-ink hover:text-bone-ink transition-colors">GitHub</a>
-                <a href="https://linkedin.com/in/whoamijason" target="_blank" rel="noopener noreferrer"
+                <a href="https://www.linkedin.com/in/whoamijason/?locale=es-ES" target="_blank" rel="noopener noreferrer"
                   class="text-stone-ink hover:text-bone-ink transition-colors">LinkedIn</a>
               </div>
             </div>
@@ -280,8 +310,7 @@
         <p id="scroll-manifesto"
           class="max-w-[34ch] text-xl sm:text-3xl lg:text-[2.35rem] font-semibold leading-[1.24] tracking-[-0.02em] text-bone-ink"
           data-accent-words="hardware,red,servidores,seguridad,utilidades">
-          Mi enfoque une las capas que normalmente trabajan separadas: diagnostico el hardware y la red, administro los
-          servidores, audito su seguridad y desarrollo las utilidades que hacen falta en campo.
+          Mi enfoque une las capas que normalmente trabajan separadas: diagnostico el hardware y la red, administro los servidores, audito su seguridad y desarrollo las utilidades que hacen falta en campo.
         </p>
       </div>
     </section>
@@ -302,8 +331,7 @@
           <div class="flex flex-col gap-2 max-w-[58ch]">
             <h2 class="type-headline text-bone-ink">Proyectos seleccionados</h2>
             <p class="text-sm sm:text-base text-stone-ink text-pretty">
-              Software de seguridad, utilidades de terminal para servidores y redes, dispositivos portátiles de
-              diagnóstico e integraciones de hardware embebido.
+              Software de seguridad, utilidades de terminal para servidores y redes, dispositivos portátiles de diagnóstico e integraciones de hardware embebido.
             </p>
           </div>
 
@@ -372,8 +400,7 @@
                     <p class="pj-muted type-mono-meta">Suite modular inalámbrica, HID y RF</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Automatiza reconocimiento 802.11, captura de handshakes, inyección BadUSB y pruebas de
-                    radiofrecuencia desde un entorno portátil pensado para auditorías físicas y de perímetro.
+                    Automatiza reconocimiento 802.11, captura de handshakes, inyección BadUSB y pruebas de radiofrecuencia desde un entorno portátil pensado para auditorías físicas y de perímetro.
                   </p>
                 </div>
 
@@ -424,8 +451,7 @@
                     <p class="pj-muted type-mono-meta">Control unificado de nodos virtuales y rutas</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Binario estático que consulta la LocalAPI del túnel, mapea contenedores LXC y máquinas virtuales
-                    contra sus rutas activas y edita políticas ACL en HuJSON con vista de diferencias y respaldo previo.
+                    Binario estático que consulta la LocalAPI del túnel, mapea contenedores LXC y máquinas virtuales contra sus rutas activas y edita políticas ACL en HuJSON con vista de diferencias y respaldo previo.
                   </p>
                 </div>
 
@@ -476,9 +502,7 @@
                     <p class="pj-muted type-mono-meta">Bóveda local de credenciales y códigos TOTP</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Resguarda contraseñas, notas privadas y tokens 2FA sin depender de la nube. Incorpora cifrado
-                    autenticado en disco, limpieza automática del portapapeles, exportación cifrada y borrado de
-                    emergencia.
+                    Resguarda contraseñas, notas privadas y tokens 2FA sin depender de la nube. Incorpora cifrado autenticado en disco, limpieza automática del portapapeles, exportación cifrada y borrado de emergencia.
                   </p>
                 </div>
 
@@ -528,8 +552,7 @@
                     <p class="pj-muted type-mono-meta">Terminal portátil multi-interfaz de bolsillo</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Dispositivo autónomo con pantalla a 30 FPS para inspección serial de switches, triage rápido de
-                    endpoints vía USB HID/RNDIS, acceso móvil mediante código QR y apoyo analítico asistido.
+                    Dispositivo autónomo con pantalla a 30 FPS para inspección serial de switches, triage rápido de endpoints vía USB HID/RNDIS, acceso móvil mediante código QR y apoyo analítico asistido.
                   </p>
                 </div>
 
@@ -579,8 +602,7 @@
                     <p class="pj-muted type-mono-meta">Correlación de correos, teléfonos y fugas</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Automatiza investigaciones digitales concurrentes consultando múltiples fuentes públicas en paralelo
-                    para trazar huellas de identidad y alertar sobre exposiciones en filtraciones conocidas.
+                    Automatiza investigaciones digitales concurrentes consultando múltiples fuentes públicas en paralelo para trazar huellas de identidad y alertar sobre exposiciones en filtraciones conocidas.
                   </p>
                 </div>
 
@@ -630,8 +652,7 @@
                     <p class="pj-muted type-mono-meta">Gestor visual de redes Wi-Fi en terminal</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Explora puntos de acceso, filtra señales y administra perfiles guardados con teclado o ratón,
-                    detectando automáticamente el demonio de red activo en el sistema sin dependencias gráficas.
+                    Explora puntos de acceso, filtra señales y administra perfiles guardados con teclado o ratón, detectando automáticamente el demonio de red activo en el sistema sin dependencias gráficas.
                   </p>
                 </div>
 
@@ -682,8 +703,7 @@
                     <p class="pj-muted type-mono-meta">Articulación de servomotores por gestos</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Traduce el movimiento de la mano en ángulos cinemáticos precisos y transmite comandos seriales de
-                    baja latencia hacia el microcontrolador para accionar mecanismos físicos sin retardo perceptible.
+                    Traduce el movimiento de la mano en ángulos cinemáticos precisos y transmite comandos seriales de baja latencia hacia el microcontrolador para accionar mecanismos físicos sin retardo perceptible.
                   </p>
                 </div>
 
@@ -733,8 +753,7 @@
                     <p class="pj-muted type-mono-meta">Registro automatizado de asistencia física</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Conecta lectores de tarjetas sin contacto con un panel web administrativo para auditar horarios,
-                    generar reportes relacionales en tiempo real y disparar alertas de seguridad vía Telegram.
+                    Conecta lectores de tarjetas sin contacto con un panel web administrativo para auditar horarios, generar reportes relacionales en tiempo real y disparar alertas de seguridad vía Telegram.
                   </p>
                 </div>
 
@@ -784,8 +803,7 @@
                     <p class="pj-muted type-mono-meta">Traducción de lengua de señas por cámara</p>
                   </header>
                   <p class="text-sm text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-                    Extrae puntos anatómicos de las manos desde video en vivo y clasifica señas mediante modelos
-                    supervisados para facilitar la comunicación sin hardware especializado.
+                    Extrae puntos anatómicos de las manos desde video en vivo y clasifica señas mediante modelos supervisados para facilitar la comunicación sin hardware especializado.
                   </p>
                 </div>
 
@@ -874,8 +892,7 @@
                       Capacidades técnicas
                     </h2>
                     <p class="cap-overview-desc text-[0.96rem] text-stone-ink leading-relaxed max-w-[38ch] text-pretty">
-                      Cinco planos técnicos que domino y combino en operación: desde seguridad ofensiva y defensiva
-                      hasta servidores, redes y desarrollo embebido.
+                      Cinco planos técnicos que domino y combino en operación: desde seguridad ofensiva y defensiva hasta servidores, redes y desarrollo embebido.
                     </p>
                     <p class="cap-scroll-cue lg:hidden inline-flex items-center gap-2 pt-1 text-xs text-ash-muted">
                       <svg class="w-3.5 h-3.5 text-crimson-text shrink-0" viewBox="0 0 24 24" fill="none"
@@ -899,8 +916,7 @@
                     <div class="cap-step-body" data-step-body="0">
                       <h3 class="cap-step-heading text-bone-ink">Red Team y defensa</h3>
                       <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
-                        Evalúo superficies inalámbricas y físicas, protejo endpoints web y contenedores con firewalls
-                        de host, analizo tráfico anómalo y construyo utilidades cifradas de resguardo local.
+                        Evalúo superficies inalámbricas y físicas, protejo endpoints web y contenedores con firewalls de host, analizo tráfico anómalo y construyo utilidades cifradas de resguardo local.
                       </p>
 
                       <dl class="cap-spec-grid">
@@ -932,8 +948,7 @@
                     <div class="cap-step-body" data-step-body="1">
                       <h3 class="cap-step-heading text-bone-ink">Bases de datos</h3>
                       <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
-                        Diseño esquemas relacionales consistentes para operación y reportes, optimizo consultas bajo
-                        carga y aplico controles estrictos de acceso, cifrado y recuperación.
+                        Diseño esquemas relacionales consistentes para operación y reportes, optimizo consultas bajo carga y aplico controles estrictos de acceso, cifrado y recuperación.
                       </p>
 
                       <dl class="cap-spec-grid">
@@ -961,8 +976,7 @@
                     <div class="cap-step-body" data-step-body="2">
                       <h3 class="cap-step-heading text-bone-ink">Servidores y virtualización</h3>
                       <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
-                        Despliego infraestructura bare-metal con aislamiento de cargas, administro entornos Linux y
-                        Windows y compilo utilidades nativas para automatizar tareas operativas.
+                        Despliego infraestructura bare-metal con aislamiento de cargas, administro entornos Linux y Windows y compilo utilidades nativas para automatizar tareas operativas.
                       </p>
 
                       <dl class="cap-spec-grid">
@@ -990,8 +1004,7 @@
                     <div class="cap-step-body" data-step-body="3">
                       <h3 class="cap-step-heading text-bone-ink">Telecomunicaciones y redes</h3>
                       <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
-                        Planifico topologías LAN/WAN segmentadas, resuelvo fallos de conmutación y ruteo, e integro
-                        túneles cifrados para interconectar nodos distribuidos.
+                        Planifico topologías LAN/WAN segmentadas, resuelvo fallos de conmutación y ruteo, e integro túneles cifrados para interconectar nodos distribuidos.
                       </p>
 
                       <dl class="cap-spec-grid">
@@ -1023,8 +1036,7 @@
                     <div class="cap-step-body" data-step-body="4">
                       <h3 class="cap-step-heading text-bone-ink">Desarrollo, hardware e IoT</h3>
                       <p class="cap-step-desc text-[0.95rem] text-stone-ink leading-relaxed max-w-[40ch] text-pretty">
-                        Conecto microcontroladores, sensores y pantallas con APIs y software de campo para crear
-                        equipos autónomos de diagnóstico, automatización física y visión artificial.
+                        Conecto microcontroladores, sensores y pantallas con APIs y software de campo para crear equipos autónomos de diagnóstico, automatización física y visión artificial.
                       </p>
 
                       <dl class="cap-spec-grid">
@@ -1982,10 +1994,7 @@
           <div class="flex flex-col gap-5" data-reveal>
             <h3 class="profile-statement">Trabajo donde se cruzan los servidores, la red y la seguridad.</h3>
             <p class="text-base sm:text-[1.0625rem] text-stone-ink leading-relaxed max-w-[62ch] text-pretty">
-              Empecé resolviendo fallos reales en equipos, enlaces y servidores antes de pasar a desplegar y proteger
-              aplicaciones en producción. Disfruto entender cómo responde cada capa por debajo: tanto para mantenerla
-              disponible y endurecida como para auditarla desde una mirada ofensiva, escribiendo mis propias
-              herramientas cuando la operación exige precisión y velocidad.
+              Empecé resolviendo fallos reales en equipos, enlaces y servidores antes de pasar a desplegar y proteger aplicaciones en producción. Disfruto entender cómo responde cada capa por debajo: tanto para mantenerla disponible y endurecida como para auditarla desde una mirada ofensiva, escribiendo mis propias herramientas cuando la operación exige precisión y velocidad.
             </p>
           </div>
 
@@ -2033,10 +2042,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Protección de endpoints en aplicaciones web desarrolladas con <strong
-                              class="text-bone-ink font-medium">Python</strong>, endurecimiento y aislamiento de
-                            contenedores e instalación de firewalls de host con <strong
-                              class="text-bone-ink font-medium">UFW</strong>.
+                            Protección de endpoints en aplicaciones web desarrolladas con <strong class="text-bone-ink font-medium">Python</strong>, endurecimiento y aislamiento de contenedores e instalación de firewalls de host con <strong class="text-bone-ink font-medium">UFW</strong>.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Python</li>
@@ -2059,10 +2065,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Instalación de aplicaciones web y bases de datos <strong
-                              class="text-bone-ink font-medium">PostgreSQL</strong> en servidores propios sobre
-                            <strong class="text-bone-ink font-medium">Proxmox VE</strong>, publicando servicios de
-                            forma segura mediante <strong class="text-bone-ink font-medium">Cloudflare Tunnels</strong>.
+                            Instalación de aplicaciones web y bases de datos <strong class="text-bone-ink font-medium">PostgreSQL</strong> en servidores propios sobre <strong class="text-bone-ink font-medium">Proxmox VE</strong>, publicando servicios de forma segura mediante <strong class="text-bone-ink font-medium">Cloudflare Tunnels</strong>.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Proxmox VE</li>
@@ -2083,8 +2086,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Desarrollo de scripts para automatizaciones operativas en servidores junto con soporte
-                            técnico continuo sobre infraestructura tecnológica y continuidad de servicios.
+                            Desarrollo de scripts para automatizaciones operativas en servidores junto con soporte técnico continuo sobre infraestructura tecnológica y continuidad de servicios.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Bash</li>
@@ -2106,8 +2108,7 @@
                         <span class="type-mono-meta text-crimson-text">Subcontratación vía Xentek</span>
                       </div>
                       <p class="xp-desc">
-                        Participación en el equipo de Xentek subcontratado en la institución para el desarrollo de una
-                        aplicación, el diseño de la parte lógica de redes y su despliegue en infraestructura operativa.
+                        Participación en el equipo de Xentek subcontratado en la institución para el desarrollo de una aplicación, el diseño de la parte lógica de redes y su despliegue en infraestructura operativa.
                       </p>
                       <ul class="pj-spec-list type-mono-meta" aria-label="Áreas en Alcaldía de Usulután">
                         <li>Lógica de redes</li>
@@ -2124,8 +2125,7 @@
                   <article class="flex flex-col gap-6" aria-labelledby="xp-role-freelance">
                     <header class="flex flex-col gap-2" data-reveal>
                       <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                        <h4 id="xp-role-freelance" class="xp-role text-bone-ink m-0">Soporte Técnico en Infraestructura
-                          Tecnológica</h4>
+                        <h4 id="xp-role-freelance" class="xp-role text-bone-ink m-0">Soporte Técnico en Infraestructura Tecnológica</h4>
                         <p class="type-mono-meta text-stone-ink shrink-0 m-0">
                           <time datetime="2024-02">Feb 2024</time> – <time datetime="2025-01">Ene 2025</time>
                         </p>
@@ -2152,10 +2152,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Puesta en marcha y administración continua de nodos sobre <strong
-                              class="text-bone-ink font-medium">Proxmox VE</strong>: aislamiento de servicios en
-                            máquinas y contenedores, puentes de red segmentados y rutinas programadas de recuperación
-                            ante fallos.
+                            Puesta en marcha y administración continua de nodos sobre <strong class="text-bone-ink font-medium">Proxmox VE</strong>: aislamiento de servicios en máquinas y contenedores, puentes de red segmentados y rutinas programadas de recuperación ante fallos.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Proxmox VE</li>
@@ -2177,10 +2174,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Mantenimiento operativo de bases de datos en producción (<strong
-                              class="text-bone-ink font-medium">PostgreSQL</strong> y <strong
-                              class="text-bone-ink font-medium">MariaDB</strong>): revisión de esquemas, depuración de
-                            consultas lentas y validación periódica de respaldos.
+                            Mantenimiento operativo de bases de datos en producción (<strong class="text-bone-ink font-medium">PostgreSQL</strong> y <strong class="text-bone-ink font-medium">MariaDB</strong>): revisión de esquemas, depuración de consultas lentas y validación periódica de respaldos.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>PostgreSQL</li>
@@ -2203,8 +2197,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Puesta a punto, segmentación y diagnóstico de enlaces LAN: planificación de subredes,
-                            resolución de caídas de conectividad y configuración segura de routers y switches Cisco.
+                            Puesta a punto, segmentación y diagnóstico de enlaces LAN: planificación de subredes, resolución de caídas de conectividad y configuración segura de routers y switches Cisco.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Cisco IOS</li>
@@ -2225,9 +2218,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Endurecimiento de estaciones y servidores Windows y Linux, control de accesos e inspección
-                            de tráfico en <strong class="text-bone-ink font-medium">Wireshark</strong> para aislar
-                            anomalías e incidencias críticas presenciales y remotas.
+                            Endurecimiento de estaciones y servidores Windows y Linux, control de accesos e inspección de tráfico en <strong class="text-bone-ink font-medium">Wireshark</strong> para aislar anomalías e incidencias críticas presenciales y remotas.
                           </p>
                           <ul class="pj-spec-list xp-spec-list type-mono-meta" aria-label="Tecnologías">
                             <li>Linux</li>
@@ -2248,8 +2239,7 @@
                         </div>
                         <div class="min-w-0">
                           <p class="xp-desc">
-                            Diagnóstico electrónico, reparación y mantenimiento preventivo y correctivo de equipos de
-                            cómputo y dispositivos de red para minimizar tiempos fuera de servicio.
+                            Diagnóstico electrónico, reparación y mantenimiento preventivo y correctivo de equipos de cómputo y dispositivos de red para minimizar tiempos fuera de servicio.
                           </p>
                         </div>
                       </li>
@@ -2282,8 +2272,7 @@
             <div class="flex flex-col gap-1.5 max-w-[60ch]">
               <h2 class="type-headline text-ink-on-paper">Reconocimientos y diplomas</h2>
               <p class="text-sm sm:text-base text-stone-on-paper">
-                Podios obtenidos en competencias nacionales y universitarias de desarrollo de software, automatización y
-                robótica.
+                Podios obtenidos en competencias nacionales y universitarias de desarrollo de software, automatización y robótica.
               </p>
             </div>
             <dl class="flex flex-wrap items-baseline gap-x-5 gap-y-1.5 type-mono-meta shrink-0">
@@ -2319,8 +2308,7 @@
                     </p>
                     <h3 class="award-title">Primer Lugar en Desarrollo de Software</h3>
                     <p class="award-desc">
-                      Feria de Logros Informáticos y Automatización (UGB). Reconocimiento a la arquitectura, ejecución
-                      técnica y calidad de software.
+                      Feria de Logros Informáticos y Automatización (UGB). Reconocimiento a la arquitectura, ejecución técnica y calidad de software.
                     </p>
                   </div>
                   <button type="button" class="open-diploma-btn award-open" data-diploma-index="0"
@@ -2352,8 +2340,7 @@
                     </p>
                     <h3 class="award-title">Tercer Lugar Nacional — CONINFO 2026</h3>
                     <p class="award-desc">
-                      Congreso Nacional de Informática organizado por ASPROC, representando a la Universidad Gerardo
-                      Barrios.
+                      Congreso Nacional de Informática organizado por ASPROC, representando a la Universidad Gerardo Barrios.
                     </p>
                   </div>
                   <button type="button" class="open-diploma-btn award-open" data-diploma-index="1"
@@ -2383,8 +2370,7 @@
                     </p>
                     <h3 class="award-title">Segundo Lugar en Automatización y Robótica</h3>
                     <p class="award-desc">
-                      Feria de Logros Informáticos y Automatización (UGB). Reconocimiento al diseño electrónico, control
-                      por microcontrolador y programación embebida.
+                      Feria de Logros Informáticos y Automatización (UGB). Reconocimiento al diseño electrónico, control por microcontrolador y programación embebida.
                     </p>
                   </div>
                   <button type="button" class="open-diploma-btn award-open" data-diploma-index="2"
@@ -2414,8 +2400,7 @@
                     </p>
                     <h3 class="award-title">Tercer Lugar en Automatización y Robótica</h3>
                     <p class="award-desc">
-                      Feria de Logros Informáticos y Automatización (UGB). Distinción en prototipado electromecánico,
-                      integración de sensores y lógica de control.
+                      Feria de Logros Informáticos y Automatización (UGB). Distinción en prototipado electromecánico, integración de sensores y lógica de control.
                     </p>
                   </div>
                   <button type="button" class="open-diploma-btn award-open" data-diploma-index="3"
@@ -2452,8 +2437,7 @@
                   loading="lazy" decoding="async">
               </div>
               <div class="awards-preview-foot">
-                <p id="awards-preview-caption" class="type-mono-meta text-stone-on-paper min-w-0">Junio 2026 — FLIA UGB
-                </p>
+                <p id="awards-preview-caption" class="type-mono-meta text-stone-on-paper min-w-0">Junio 2026 — FLIA UGB</p>
                 <button type="button" id="awards-preview-open" data-diploma-index="0"
                   class="open-diploma-btn ui-control h-11 px-4 rounded-sm bg-ink-on-paper hover:bg-charcoal-surface text-bone-ink text-sm font-medium inline-flex items-center gap-2 shrink-0">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -2473,8 +2457,7 @@
             <div class="flex flex-col gap-1.5 max-w-[60ch]">
               <h2 class="type-headline text-ink-on-paper">Certificaciones y credenciales</h2>
               <p class="text-sm sm:text-base text-stone-on-paper">
-                Insignias digitales verificables en Credly otorgadas por Cisco Networking Academy y certificaciones
-                técnicas complementarias.
+                Insignias digitales verificables en Credly otorgadas por Cisco Networking Academy y certificaciones técnicas complementarias.
               </p>
             </div>
           </div>
@@ -2502,8 +2485,7 @@
                 </div>
                 <h3 class="type-title text-ink-on-paper">Network Technician Career Path</h3>
                 <p class="text-sm sm:text-base text-stone-on-paper max-w-[64ch] leading-relaxed">
-                  Ruta acreditada con examen final aprobado en operación de redes, configuración inicial de dispositivos
-                  Cisco IOS, direccionamiento IPv4/IPv6 y resolución de incidencias.
+                  Ruta acreditada con examen final aprobado en operación de redes, configuración inicial de dispositivos Cisco IOS, direccionamiento IPv4/IPv6 y resolución de incidencias.
                 </p>
                 <div class="flex flex-wrap items-center gap-4 pt-1">
                   <a href="https://www.credly.com/badges/a0f29d45-c768-4df7-b4fb-e7815d6d3e98" target="_blank"
@@ -2587,8 +2569,7 @@
                 </div>
                 <h3 class="type-title text-ink-on-paper">Junior Cybersecurity Analyst Career Path</h3>
                 <p class="text-sm sm:text-base text-stone-on-paper max-w-[64ch] leading-relaxed">
-                  Especialización defensiva orientada a monitoreo de alertas, respuesta a incidentes, protección de
-                  endpoints y análisis de tráfico. Comparte dos módulos base ya acreditados en la ruta de redes.
+                  Especialización defensiva orientada a monitoreo de alertas, respuesta a incidentes, protección de endpoints y análisis de tráfico. Comparte dos módulos base ya acreditados en la ruta de redes.
                 </p>
                 <div class="max-w-md pt-1">
                   <div class="w-full h-1.5 bg-paper-hairline rounded-full overflow-hidden" role="progressbar"
@@ -2659,8 +2640,7 @@
                   <div class="min-w-0 flex flex-col gap-1">
                     <span class="type-mono-meta text-oxblood-border">En curso — Cisco</span>
                     <span class="text-sm font-semibold text-ink-on-paper">Cisco Ethical Hacker</span>
-                    <span class="text-xs text-stone-on-paper leading-relaxed">Pruebas de penetración, evaluación de
-                      vulnerabilidades y metodologías éticas.</span>
+                    <span class="text-xs text-stone-on-paper leading-relaxed">Pruebas de penetración, evaluación de vulnerabilidades y metodologías éticas.</span>
                   </div>
                 </a>
 
@@ -2668,22 +2648,19 @@
                   class="card-interactive card-interactive-paper cred-vellum border border-paper-hairline rounded-sm p-4 flex flex-col gap-1">
                   <span class="type-mono-meta text-stone-on-paper">Acreditado Dic 2025 — Platzi</span>
                   <span class="text-sm font-semibold text-ink-on-paper">Redes Informáticas de Internet</span>
-                  <span class="text-xs text-stone-on-paper leading-relaxed">Fundamentos de Internet, modelo OSI, TCP/IP
-                    y enrutamiento (10 h). Ver perfil en Platzi.</span>
+                  <span class="text-xs text-stone-on-paper leading-relaxed">Fundamentos de Internet, modelo OSI, TCP/IP y enrutamiento (10 h). Ver perfil en Platzi.</span>
                 </a>
 
                 <div class="cred-vellum border border-paper-hairline rounded-sm p-4 flex flex-col gap-1">
                   <span class="type-mono-meta text-oxblood-border">En preparación — Cisco</span>
                   <span class="text-sm font-semibold text-ink-on-paper">Cisco CCST</span>
-                  <span class="text-xs text-stone-on-paper leading-relaxed">Certificación de soporte técnico en
-                    Networking y Cybersecurity.</span>
+                  <span class="text-xs text-stone-on-paper leading-relaxed">Certificación de soporte técnico en Networking y Cybersecurity.</span>
                 </div>
 
                 <div class="cred-vellum border border-paper-hairline rounded-sm p-4 flex flex-col gap-1">
                   <span class="type-mono-meta text-oxblood-border">En preparación — Cisco</span>
                   <span class="text-sm font-semibold text-ink-on-paper">Cisco CCNA</span>
-                  <span class="text-xs text-stone-on-paper leading-relaxed">Conmutación empresarial, enrutamiento
-                    dinámico, automatización y seguridad de red.</span>
+                  <span class="text-xs text-stone-on-paper leading-relaxed">Conmutación empresarial, enrutamiento dinámico, automatización y seguridad de red.</span>
                 </div>
               </div>
             </div>
@@ -2755,8 +2732,7 @@
         <div class="md:col-span-4 flex flex-col gap-4">
           <h2 class="type-headline text-bone-ink">Contacto</h2>
           <p class="text-sm sm:text-base text-stone-ink leading-relaxed max-w-[38ch]">
-            Disponible para roles junior, prácticas o proyectos técnicos en servidores, telecomunicaciones,
-            infraestructura y ciberseguridad ofensiva y defensiva.
+            Disponible para roles junior, prácticas o proyectos técnicos en servidores, telecomunicaciones, infraestructura y ciberseguridad ofensiva y defensiva.
           </p>
           <p class="type-mono-meta text-ash-muted">Usulután, El Salvador · Presencial y remoto</p>
           <div class="pt-2">
@@ -2800,7 +2776,7 @@
                   class="text-bone-ink hover:text-crimson-text transition-colors underline decoration-slate-hairline-strong">
                   GitHub
                 </a>
-                <a href="https://linkedin.com/in/whoamijason" target="_blank" rel="noopener noreferrer"
+                <a href="https://www.linkedin.com/in/whoamijason/?locale=es-ES" target="_blank" rel="noopener noreferrer"
                   class="text-bone-ink hover:text-crimson-text transition-colors underline decoration-slate-hairline-strong">
                   LinkedIn
                 </a>
@@ -2826,14 +2802,12 @@
 
             <div>
               <label for="contact-email" class="block text-sm font-medium text-bone-ink mb-1">Correo electrónico</label>
-              <span id="email-hint" class="block type-mono-meta text-ash-muted mb-1.5">Formato:
-                nombre@dominio.com</span>
+              <span id="email-hint" class="block type-mono-meta text-ash-muted mb-1.5">Formato: nombre@dominio.com</span>
               <input id="contact-email" name="_replyto" type="email" inputmode="email" spellcheck="false" required
                 autocomplete="email" aria-invalid="false" aria-describedby="email-hint" data-error="email-error"
                 placeholder="correo@dominio.com" class="form-field-input">
               <div id="email-error" class="form-error-msg">
-                <span class="font-medium">Error:</span> Ingresa una dirección de correo válida (por ejemplo,
-                nombre@dominio.com).
+                <span class="font-medium">Error:</span> Ingresa una dirección de correo válida (por ejemplo, nombre@dominio.com).
               </div>
             </div>
 

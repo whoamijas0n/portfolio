@@ -1,0 +1,522 @@
+{
+  "locale": {
+    "code": "es",
+    "bcp47": "es-SV",
+    "assetPrefix": "",
+    "outputPath": "index.html",
+    "canonical": "https://whoamijason.com/",
+    "alternatePath": "/en",
+    "ogLocale": "es_SV",
+    "ogLocaleAlternate": "en_US",
+    "switcherGroupLabel": "Selector de idioma",
+    "switchToEsLabel": "ES — Ver portafolio en español",
+    "switchToEnLabel": "EN — View portfolio in English",
+    "drawerEsName": "Español",
+    "drawerEnName": "English"
+  },
+  "links": {
+    "linkedinUrl": "https://www.linkedin.com/in/whoamijason/?locale=es-ES",
+    "cvFile": "files/cv-jason-caballero.pdf"
+  },
+  "meta": {
+    "title": "Jason Caballero — Infraestructura, Telecomunicaciones y Ciberseguridad",
+    "description": "Portafolio técnico de Jason Caballero: servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva, con proyectos en Go, Rust y Python y credenciales verificables.",
+    "ogTitle": "Jason Caballero — Infraestructura, Telecomunicaciones y Ciberseguridad",
+    "ogDescription": "9 repositorios de seguridad, redes, infraestructura y hardware embebido, credenciales Cisco verificables en Credly y experiencia práctica en servidores, Linux y Windows.",
+    "ogImageAlt": "Portafolio técnico de Jason Caballero — Infraestructura, Telecomunicaciones y Ciberseguridad",
+    "twitterTitle": "Jason Caballero — Infraestructura, Telecomunicaciones y Ciberseguridad",
+    "twitterDescription": "Servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva. 9 repositorios open source y credenciales Cisco en Credly."
+  },
+  "jsonLd": {
+    "jobTitle": "Estudiante de Ingeniería en Sistemas y Redes",
+    "description": "Enfocado en servidores, telecomunicaciones, infraestructura Linux y ciberseguridad ofensiva y defensiva.",
+    "knowsAbout": [
+      "Servidores e Infraestructura TI",
+      "Telecomunicaciones Cisco",
+      "Ciberseguridad Ofensiva y Defensiva",
+      "Proxmox VE",
+      "PostgreSQL",
+      "MariaDB",
+      "SQL Server",
+      "Linux",
+      "Go",
+      "Rust",
+      "Python",
+      "Tailscale",
+      "Cloudflare Tunnels",
+      "UFW",
+      "Docker",
+      "IoT y Hardware Embebido"
+    ]
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido principal",
+    "primaryNav": "Navegación principal",
+    "mobileDrawerDialog": "Menú de navegación",
+    "mobileNav": "Navegación móvil",
+    "openMenu": "Abrir menú de navegación",
+    "closeMenu": "Cerrar menú",
+    "approachSection": "Enfoque de ingeniería",
+    "globeLabel": "Globo terráqueo 3D interactivo de nodos de red y telecomunicaciones en rotación continua, anclado en Usulután, El Salvador. Puedes arrastrarlo para explorar el planeta.",
+    "filterGroup": "Filtrar proyectos por categoría",
+    "stackStageLabel": "Diagrama arquitectónico isométrico de cinco capas apiladas: Red Team y Defensa, Bases de Datos, Virtualización Proxmox VE, Telecomunicaciones Cisco y Hardware e IoT",
+    "workExperienceList": "Experiencia laboral",
+    "xentekResponsibilities": "Responsabilidades en Xentek",
+    "freelanceResponsibilities": "Responsabilidades como soporte técnico freelance",
+    "technologies": "Tecnologías",
+    "municipalityAreas": "Áreas en Alcaldía de Usulután",
+    "awardsList": "Distinciones obtenidas",
+    "jrCyberProgress": "Progreso en Junior Cybersecurity Analyst Career Path",
+    "closeDiplomaDialog": "Cerrar visor de diploma",
+    "defaultDiplomaPreviewAlt": "Vista previa de diploma oficial"
+  },
+  "nav": {
+    "home": "Inicio",
+    "projects": "Proyectos",
+    "capabilities": "Capacidades",
+    "capabilitiesFull": "Capacidades técnicas",
+    "experience": "Experiencia",
+    "credentials": "Credenciales",
+    "credentialsFull": "Credenciales y premios",
+    "contact": "Contacto",
+    "downloadCv": "Descargar CV",
+    "drawerCaption": "whoamijason · Portfolio técnico"
+  },
+  "hero": {
+    "headline": "Servidores, redes y ciberseguridad.",
+    "subtitle": "Jason Caballero — Ingeniería en Sistemas y Redes en Usulután, El Salvador.",
+    "description": "Enfocado en infraestructura, telecomunicaciones y seguridad ofensiva y defensiva, respaldado por herramientas de código abierto y credenciales verificables.",
+    "ctaPrimary": "Explorar proyectos",
+    "ctaSecondary": "Descargar CV",
+    "statRepos": "Repositorios",
+    "statCredly": "Credly",
+    "statAwards": "Podios"
+  },
+  "manifesto": {
+    "accentWords": "hardware,red,servidores,seguridad,utilidades",
+    "text": "Mi enfoque une las capas que normalmente trabajan separadas: diagnostico el hardware y la red, administro los servidores, audito su seguridad y desarrollo las utilidades que hacen falta en campo."
+  },
+  "projects": {
+    "heading": "Proyectos seleccionados",
+    "subtitle": "Software de seguridad, utilidades de terminal para servidores y redes, dispositivos portátiles de diagnóstico e integraciones de hardware embebido.",
+    "filters": {
+      "all": "Todos",
+      "security": "Seguridad",
+      "infra": "Infra y redes",
+      "hardware": "IoT y Hardware",
+      "dev": "Dev e IA"
+    },
+    "showingPrefix": "Mostrando",
+    "viewRepo": "Ver repositorio",
+    "ofProjectPrefix": "de",
+    "techAriaPrefix": "Tecnologías de",
+    "items": {
+      "dragonfly": {
+        "alt": "Logotipo oficial del proyecto de ciberseguridad ofensiva DragonFly System",
+        "domain": "Red Team",
+        "tagline": "Suite modular inalámbrica, HID y RF",
+        "desc": "Automatiza reconocimiento 802.11, captura de handshakes, inyección BadUSB y pruebas de radiofrecuencia desde un entorno portátil pensado para auditorías físicas y de perímetro.",
+        "footerTag": "Proyecto principal"
+      },
+      "lazyscale": {
+        "alt": "Logotipo oficial de LazyScale, interfaz TUI para Tailscale y Proxmox VE",
+        "domain": "Infraestructura",
+        "tagline": "Control unificado de nodos virtuales y rutas",
+        "desc": "Binario estático que consulta la LocalAPI del túnel, mapea contenedores LXC y máquinas virtuales contra sus rutas activas y edita políticas ACL en HuJSON con vista de diferencias y respaldo previo.",
+        "footerTag": "Mesh VPN"
+      },
+      "blockpass": {
+        "alt": "Logotipo oficial de Blockpass, bóveda de contraseñas local en Rust",
+        "domain": "Criptografía",
+        "tagline": "Bóveda local de credenciales y códigos TOTP",
+        "desc": "Resguarda contraseñas, notas privadas y tokens 2FA sin depender de la nube. Incorpora cifrado autenticado en disco, limpieza automática del portapapeles, exportación cifrada y borrado de emergencia.",
+        "footerTag": "100% Offline"
+      },
+      "rei": {
+        "alt": "Logotipo oficial del hub portátil de diagnóstico REI System",
+        "domain": "Hardware Hub",
+        "tagline": "Terminal portátil multi-interfaz de bolsillo",
+        "desc": "Dispositivo autónomo con pantalla a 30 FPS para inspección serial de switches, triage rápido de endpoints vía USB HID/RNDIS, acceso móvil mediante código QR y apoyo analítico asistido.",
+        "footerTag": "Consola OLED"
+      },
+      "soranin": {
+        "alt": "Emblema oficial del framework OSINT Soranin",
+        "domain": "OSINT",
+        "tagline": "Correlación de correos, teléfonos y fugas",
+        "desc": "Automatiza investigaciones digitales concurrentes consultando múltiples fuentes públicas en paralelo para trazar huellas de identidad y alertar sobre exposiciones en filtraciones conocidas.",
+        "footerTag": "Motor asíncrono"
+      },
+      "konnet": {
+        "alt": "Logotipo oficial de konnet, gestor WiFi en terminal para Linux",
+        "domain": "Redes Linux",
+        "tagline": "Gestor visual de redes Wi-Fi en terminal",
+        "desc": "Explora puntos de acceso, filtra señales y administra perfiles guardados con teclado o ratón, detectando automáticamente el demonio de red activo en el sistema sin dependencias gráficas.",
+        "footerTag": "2.4 / 5 / 6 GHz"
+      },
+      "servopipe": {
+        "alt": "Mecanismo robótico articulado ServoPipe controlado por gestos con ESP32",
+        "domain": "Robótica IoT",
+        "tagline": "Articulación de servomotores por gestos",
+        "desc": "Traduce el movimiento de la mano en ángulos cinemáticos precisos y transmite comandos seriales de baja latencia hacia el microcontrolador para accionar mecanismos físicos sin retardo perceptible.",
+        "footerTag": "Tiempo real"
+      },
+      "fiexpress": {
+        "alt": "Sistema de control de asistencia laboral con hardware RFID FiExpress",
+        "domain": "IoT RFID",
+        "tagline": "Registro automatizado de asistencia física",
+        "desc": "Conecta lectores de tarjetas sin contacto con un panel web administrativo para auditar horarios, generar reportes relacionales en tiempo real y disparar alertas de seguridad vía Telegram.",
+        "footerTag": "Control de acceso"
+      },
+      "handtalk": {
+        "alt": "Captura de reconocimiento de lengua de señas con puntos anatómicos de HandTalk",
+        "domain": "IA y CV",
+        "tagline": "Traducción de lengua de señas por cámara",
+        "desc": "Extrae puntos anatómicos de las manos desde video en vivo y clasifica señas mediante modelos supervisados para facilitar la comunicación sin hardware especializado.",
+        "footerTag": "Colaborativo"
+      }
+    }
+  },
+  "capabilities": {
+    "mobileOverviewLabel": "Vista general",
+    "overviewTitle": "Capacidades técnicas",
+    "overviewDesc": "Cinco planos técnicos que domino y combino en operación: desde seguridad ofensiva y defensiva hasta servidores, redes y desarrollo embebido.",
+    "scrollCue": "Desliza para recorrer las 5 capas",
+    "toolsHeading": "Ecosistema técnico",
+    "layers": {
+      "security": {
+        "label": "Seguridad",
+        "heading": "Red Team y defensa",
+        "desc": "Evalúo superficies inalámbricas y físicas, protejo endpoints web y contenedores con firewalls de host, analizo tráfico anómalo y construyo utilidades cifradas de resguardo local.",
+        "spec1Title": "Ofensivo y OSINT",
+        "spec1Value": "Nmap, 802.11, BadUSB/HID, RF, AsyncIO",
+        "spec2Title": "Defensa y criptografía",
+        "spec2Value": "Wireshark, SOC Tier 1, UFW, endpoints web, hardening, Argon2id, XChaCha20",
+        "link": "Ver DragonFly, Blockpass y Soranin"
+      },
+      "databases": {
+        "label": "Persistencia",
+        "heading": "Bases de datos",
+        "desc": "Diseño esquemas relacionales consistentes para operación y reportes, optimizo consultas bajo carga y aplico controles estrictos de acceso, cifrado y recuperación.",
+        "spec1Title": "Motores y afinación",
+        "spec1Value": "PostgreSQL, MariaDB, SQL Server, GIN/B-Tree, EXPLAIN",
+        "spec2Title": "Gobierno y respaldo",
+        "spec2Value": "PL/pgSQL, roles RBAC, SSL/TLS, dumps y auditoría"
+      },
+      "compute": {
+        "label": "Cómputo",
+        "heading": "Servidores y virtualización",
+        "desc": "Despliego infraestructura bare-metal con aislamiento de cargas, administro entornos Linux y Windows y compilo utilidades nativas para automatizar tareas operativas.",
+        "spec1Title": "Hipervisor y contenedores",
+        "spec1Value": "Proxmox VE, KVM, LXC, Docker, ZFS, vzdump",
+        "spec2Title": "Sistemas y herramientas",
+        "spec2Value": "Arch, Debian, Kali, Windows, Bash, Go, Rust"
+      },
+      "networking": {
+        "label": "Conectividad",
+        "heading": "Telecomunicaciones y redes",
+        "desc": "Planifico topologías LAN/WAN segmentadas, resuelvo fallos de conmutación y ruteo, e integro túneles cifrados para interconectar nodos distribuidos.",
+        "spec1Title": "Conmutación y rutas",
+        "spec1Value": "Cisco IOS CLI, VLAN 802.1Q, OSPF, STP, NAT/PAT",
+        "spec2Title": "Direccionamiento y overlays",
+        "spec2Value": "VLSM/CIDR, IPv4/IPv6, Tailscale, Headscale, Cloudflare Tunnels, iwd",
+        "link": "Verificar ruta Cisco en Credly"
+      },
+      "embedded": {
+        "label": "Embebidos",
+        "heading": "Desarrollo, hardware e IoT",
+        "desc": "Conecto microcontroladores, sensores y pantallas con APIs y software de campo para crear equipos autónomos de diagnóstico, automatización física y visión artificial.",
+        "spec1Title": "Placas y electrónica",
+        "spec1Value": "ESP32, Arduino, RPi Zero 2W, SPI, I2C, UART, RFID",
+        "spec2Title": "Software e integración",
+        "spec2Value": "Python, FastAPI, C++, C# / .NET, OpenCV, MediaPipe",
+        "link": "Explorar proyectos"
+      }
+    },
+    "svg": {
+      "auditing": "AUDITORÍA",
+      "indexes": "ÍNDICES",
+      "rbacRoles": "ROLES RBAC",
+      "isolated": "AISLADOS",
+      "serialBuses": "BUSES SERIE",
+      "peripherals": "PERIFÉRICOS"
+    }
+  },
+  "experience": {
+    "heading": "Perfil y experiencia",
+    "portraitAlt": "Retrato de Jason Caballero",
+    "roleShort": "Sistemas, redes y seguridad",
+    "facts": {
+      "baseLabel": "Base",
+      "baseValue": "Usulután, El Salvador",
+      "timeLabel": "Hora local",
+      "modeLabel": "Modalidad",
+      "modeValue": "Presencial y remoto",
+      "modeSub": "Infra / Redes / Sec",
+      "languagesLabel": "Idiomas",
+      "languagesPrimary": "Español nativo",
+      "languagesSecondary": "Inglés intermedio"
+    },
+    "statement": "Trabajo donde se cruzan los servidores, la red y la seguridad.",
+    "bio": "Empecé resolviendo fallos reales en equipos, enlaces y servidores antes de pasar a desplegar y proteger aplicaciones en producción. Disfruto entender cómo responde cada capa por debajo: tanto para mantenerla disponible y endurecida como para auditarla desde una mirada ofensiva, escribiendo mis propias herramientas cuando la operación exige precisión y velocidad.",
+    "trackHeading": "Trayectoria laboral",
+    "trackMeta": "2 etapas · 2024 – 2026",
+    "xentek": {
+      "role": "DevOps e Infraestructura",
+      "dateStart": "Feb 2026",
+      "dateEnd": "15 Dic 2026",
+      "type": "Startup",
+      "duration": "10 meses",
+      "items": {
+        "endpoints": {
+          "title": "Seguridad de endpoints y hosts",
+          "descHtml": "Protección de endpoints en aplicaciones web desarrolladas con <strong class=\"text-bone-ink font-medium\">Python</strong>, endurecimiento y aislamiento de contenedores e instalación de firewalls de host con <strong class=\"text-bone-ink font-medium\">UFW</strong>.",
+          "tag3": "Contenedores"
+        },
+        "proxmox": {
+          "title": "Despliegue en Proxmox y túneles",
+          "descHtml": "Instalación de aplicaciones web y bases de datos <strong class=\"text-bone-ink font-medium\">PostgreSQL</strong> en servidores propios sobre <strong class=\"text-bone-ink font-medium\">Proxmox VE</strong>, publicando servicios de forma segura mediante <strong class=\"text-bone-ink font-medium\">Cloudflare Tunnels</strong>."
+        },
+        "automation": {
+          "title": "Automatización y soporte TI",
+          "desc": "Desarrollo de scripts para automatizaciones operativas en servidores junto con soporte técnico continuo sobre infraestructura tecnológica y continuidad de servicios.",
+          "tag3": "Automatización",
+          "tag4": "Soporte TI"
+        }
+      },
+      "engagement": {
+        "title": "Alcaldía de Usulután",
+        "meta": "Subcontratación vía Xentek",
+        "desc": "Participación en el equipo de Xentek subcontratado en la institución para el desarrollo de una aplicación, el diseño de la parte lógica de redes y su despliegue en infraestructura operativa.",
+        "tag1": "Lógica de redes",
+        "tag2": "Desarrollo de aplicación",
+        "tag3": "Infraestructura en sitio"
+      }
+    },
+    "freelance": {
+      "role": "Soporte Técnico en Infraestructura Tecnológica",
+      "dateStart": "Feb 2024",
+      "dateEnd": "Ene 2025",
+      "mode": "Atención presencial y remota",
+      "duration": "12 meses",
+      "items": {
+        "servers": {
+          "title": "Despliegue de servidores",
+          "descHtml": "Puesta en marcha y administración continua de nodos sobre <strong class=\"text-bone-ink font-medium\">Proxmox VE</strong>: aislamiento de servicios en máquinas y contenedores, puentes de red segmentados y rutinas programadas de recuperación ante fallos."
+        },
+        "data": {
+          "title": "Operación de datos",
+          "descHtml": "Mantenimiento operativo de bases de datos en producción (<strong class=\"text-bone-ink font-medium\">PostgreSQL</strong> y <strong class=\"text-bone-ink font-medium\">MariaDB</strong>): revisión de esquemas, depuración de consultas lentas y validación periódica de respaldos."
+        },
+        "connectivity": {
+          "title": "Conectividad en sitio",
+          "desc": "Puesta a punto, segmentación y diagnóstico de enlaces LAN: planificación de subredes, resolución de caídas de conectividad y configuración segura de routers y switches Cisco."
+        },
+        "security": {
+          "title": "Seguridad e incidencias",
+          "descHtml": "Endurecimiento de estaciones y servidores Windows y Linux, control de accesos e inspección de tráfico en <strong class=\"text-bone-ink font-medium\">Wireshark</strong> para aislar anomalías e incidencias críticas presenciales y remotas."
+        },
+        "hardware": {
+          "title": "Mantenimiento físico",
+          "desc": "Diagnóstico electrónico, reparación y mantenimiento preventivo y correctivo de equipos de cómputo y dispositivos de red para minimizar tiempos fuera de servicio."
+        }
+      }
+    }
+  },
+  "awards": {
+    "heading": "Reconocimientos y diplomas",
+    "subtitle": "Podios obtenidos en competencias nacionales y universitarias de desarrollo de software, automatización y robótica.",
+    "statFirst": "Primer lugar",
+    "statSecond": "Segundo lugar",
+    "statThird": "Tercer lugar",
+    "viewDiploma": "Ver diploma",
+    "viewHiRes": "Ver en alta resolución",
+    "items": {
+      "flia2026": {
+        "caption": "Junio 2026 — FLIA UGB",
+        "alt": "Diploma de Primer Lugar en Desarrollo de Software FLIA UGB 2026",
+        "previewAlt": "Vista previa del diploma de Primer Lugar en Desarrollo de Software",
+        "rankNum": "1",
+        "rankOrd": ".º",
+        "date": "Junio 2026",
+        "title": "Primer Lugar en Desarrollo de Software",
+        "desc": "Feria de Logros Informáticos y Automatización (UGB). Reconocimiento a la arquitectura, ejecución técnica y calidad de software.",
+        "openAria": "Inspeccionar diploma: Primer Lugar en Desarrollo de Software"
+      },
+      "coninfo2026": {
+        "caption": "Octubre 2026 — CONINFO (ASPROC)",
+        "alt": "Diploma de Tercer Lugar Nacional en CONINFO 2026 (ASPROC)",
+        "previewAlt": "Vista previa del diploma de Tercer Lugar Nacional CONINFO 2026",
+        "rankNum": "3",
+        "rankOrd": ".º",
+        "date": "Octubre 2026",
+        "scope": "Nacional",
+        "title": "Tercer Lugar Nacional — CONINFO 2026",
+        "desc": "Congreso Nacional de Informática organizado por ASPROC, representando a la Universidad Gerardo Barrios.",
+        "openAria": "Inspeccionar diploma: Tercer Lugar Nacional — CONINFO 2026"
+      },
+      "flia2025Second": {
+        "caption": "Diciembre 2025 — FLIA UGB",
+        "alt": "Diploma de Segundo Lugar en Automatización y Robótica FLIA UGB 2025",
+        "previewAlt": "Vista previa del diploma de Segundo Lugar en Automatización y Robótica",
+        "rankNum": "2",
+        "rankOrd": ".º",
+        "date": "Diciembre 2025",
+        "title": "Segundo Lugar en Automatización y Robótica",
+        "desc": "Feria de Logros Informáticos y Automatización (UGB). Reconocimiento al diseño electrónico, control por microcontrolador y programación embebida.",
+        "openAria": "Inspeccionar diploma: Segundo Lugar en Automatización y Robótica"
+      },
+      "flia2025Third": {
+        "caption": "Diciembre 2025 — FLIA UGB",
+        "alt": "Diploma de Tercer Lugar en Automatización y Robótica FLIA UGB 2025",
+        "previewAlt": "Vista previa del diploma de Tercer Lugar en Automatización y Robótica",
+        "rankNum": "3",
+        "rankOrd": ".º",
+        "date": "Diciembre 2025",
+        "title": "Tercer Lugar en Automatización y Robótica",
+        "desc": "Feria de Logros Informáticos y Automatización (UGB). Distinción en prototipado electromecánico, integración de sensores y lógica de control.",
+        "openAria": "Inspeccionar diploma: Tercer Lugar en Automatización y Robótica"
+      }
+    }
+  },
+  "credentials": {
+    "heading": "Certificaciones y credenciales",
+    "subtitle": "Insignias digitales verificables en Credly otorgadas por Cisco Networking Academy y certificaciones técnicas complementarias.",
+    "viewCredly": "Ver en Credly",
+    "sharedCredly": "Módulo compartido · Credly",
+    "networkTech": {
+      "badgeAlt": "Insignia Cisco Network Technician Career Path",
+      "status": "Acreditado 100%",
+      "desc": "Ruta acreditada con examen final aprobado en operación de redes, configuración inicial de dispositivos Cisco IOS, direccionamiento IPv4/IPv6 y resolución de incidencias.",
+      "verifyCta": "Verificar en Credly"
+    },
+    "jrCyber": {
+      "badgeAlt": "Insignia Cisco Junior Cybersecurity Analyst Career Path",
+      "status": "En progreso — 80% (4 de 5 módulos)",
+      "role": "Rol: SOC Analyst Tier 1",
+      "desc": "Especialización defensiva orientada a monitoreo de alertas, respuesta a incidentes, protección de endpoints y análisis de tráfico. Comparte dos módulos base ya acreditados en la ruta de redes."
+    },
+    "complementary": {
+      "heading": "Certificaciones complementarias y en curso",
+      "ethicalHackerStatus": "En curso — Cisco",
+      "ethicalHackerDesc": "Pruebas de penetración, evaluación de vulnerabilidades y metodologías éticas.",
+      "platziStatus": "Acreditado Dic 2025 — Platzi",
+      "platziTitle": "Redes Informáticas de Internet",
+      "platziDesc": "Fundamentos de Internet, modelo OSI, TCP/IP y enrutamiento (10 h). Ver perfil en Platzi.",
+      "ccstStatus": "En preparación — Cisco",
+      "ccstDesc": "Certificación de soporte técnico en Networking y Cybersecurity.",
+      "ccnaStatus": "En preparación — Cisco",
+      "ccnaDesc": "Conmutación empresarial, enrutamiento dinámico, automatización y seguridad de red."
+    },
+    "education": {
+      "heading": "Formación académica",
+      "ugbAlt": "Logo Universidad Gerardo Barrios",
+      "ugbTitle": "Ingeniería en Sistemas y Redes Informáticas",
+      "ugbDate": "2025 – Actualidad",
+      "aeAlt": "Logo Academia Europea",
+      "aeTitle": "Idioma Inglés — Nivel Intermedio",
+      "aeSub": "Academia Europea (Básico acreditado Ene 2026)",
+      "aeDate": "2025 – Actualidad",
+      "inuTitle": "Bachillerato General",
+      "inuSub": "Instituto Nacional de Usulután"
+    }
+  },
+  "contact": {
+    "heading": "Contacto",
+    "subtitle": "Disponible para roles junior, prácticas o proyectos técnicos en servidores, telecomunicaciones, infraestructura y ciberseguridad ofensiva y defensiva.",
+    "locationMeta": "Usulután, El Salvador · Presencial y remoto",
+    "downloadCvPdf": "Descargar CV en PDF",
+    "channelsHeading": "Canales directos",
+    "emailLabel": "Correo",
+    "phoneLabel": "Teléfono",
+    "profilesLabel": "Perfiles",
+    "formHeading": "Enviar mensaje",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Ej. María López…",
+    "errorPrefix": "Error:",
+    "nameError": "Ingresa tu nombre para poder responderte.",
+    "emailFieldLabel": "Correo electrónico",
+    "emailHint": "Formato: nombre@dominio.com",
+    "emailPlaceholder": "correo@dominio.com",
+    "emailError": "Ingresa una dirección de correo válida (por ejemplo, nombre@dominio.com).",
+    "messageLabel": "Mensaje",
+    "messagePlaceholder": "Cuéntame sobre el proyecto, vacante o consulta técnica…",
+    "messageError": "Escribe un mensaje de al menos 10 caracteres.",
+    "submitButton": "Enviar mensaje",
+    "footerRole": "Ingeniería en Sistemas y Redes · whoamijason"
+  },
+  "dialog": {
+    "prev": "Anterior",
+    "next": "Siguiente"
+  },
+  "runtime": {
+    "clockLocale": "es-SV",
+    "projects": {
+      "showing": "Mostrando",
+      "of": "de",
+      "singular": "proyecto",
+      "plural": "proyectos"
+    },
+    "capabilities": {
+      "shortNames": [
+        "Vista general",
+        "Seguridad",
+        "Persistencia",
+        "Cómputo",
+        "Conectividad",
+        "Embebidos"
+      ],
+      "announcements": [
+        "Capacidades técnicas — vista general",
+        "Capa 01 de 05: Red Team y defensa",
+        "Capa 02 de 05: Bases de datos",
+        "Capa 03 de 05: Servidores y virtualización",
+        "Capa 04 de 05: Telecomunicaciones y redes",
+        "Capa 05 de 05: Desarrollo, hardware e IoT"
+      ]
+    },
+    "awards": {
+      "hiResPrefix": "Ver en alta resolución:"
+    },
+    "diplomas": [
+      {
+        "file": "img/primer.webp",
+        "width": 1600,
+        "height": 1236,
+        "alt": "Diploma oficial de Primer Lugar en Desarrollo de Software — FLIA UGB 2026",
+        "meta": "Junio 2026 — FLIA UGB",
+        "title": "Primer Lugar en Desarrollo de Software — FLIA UGB 2026"
+      },
+      {
+        "file": "img/coninfo.webp",
+        "width": 1600,
+        "height": 1236,
+        "alt": "Diploma oficial de Tercer Lugar Nacional — CONINFO 2026 (ASPROC)",
+        "meta": "Octubre 2026 — Congreso Nacional CONINFO (ASPROC)",
+        "title": "Tercer Lugar Nacional — CONINFO 2026"
+      },
+      {
+        "file": "img/secon.webp",
+        "width": 1600,
+        "height": 1145,
+        "alt": "Diploma oficial de Segundo Lugar en Automatización y Robótica — FLIA UGB 2025",
+        "meta": "Diciembre 2025 — FLIA UGB",
+        "title": "Segundo Lugar en Automatización y Robótica — FLIA UGB 2025"
+      },
+      {
+        "file": "img/tercero.webp",
+        "width": 1600,
+        "height": 1117,
+        "alt": "Diploma oficial de Tercer Lugar en Automatización y Robótica — FLIA UGB 2025",
+        "meta": "Diciembre 2025 — FLIA UGB",
+        "title": "Tercer Lugar en Automatización y Robótica — FLIA UGB 2025"
+      }
+    ],
+    "form": {
+      "sendingBtn": "Enviando…",
+      "sendingStatus": "Enviando mensaje…",
+      "successStatus": "Mensaje enviado. Te responderé pronto.",
+      "errorStatus": "No se pudo enviar el mensaje. Inténtalo nuevamente o escribe a jasonadonayv@gmail.com.",
+      "offlineStatus": "Sin conexión al servidor de correo. Escribe directamente a jasonadonayv@gmail.com."
+    }
+  }
+}

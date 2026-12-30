@@ -1,5 +1,7 @@
 @import "tailwindcss" source(none);
+@source "../src/index.template.html";
 @source "../index.html";
+@source "../en/index.html";
 @source "../js/main.js";
 @source "../js/globe.js";
 
@@ -390,6 +392,105 @@
   .btn-header-cv:active {
     transform: scale(0.97);
   }
+
+  /* ── Compact Segmented Language Capsule (ES | EN — Obsidian Dossier) ── */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(243, 239, 234, 0.24);
+    background-color: rgba(20, 20, 23, 0.72);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .lang-switch {
+      height: 2.5rem;
+    }
+  }
+
+  .lang-switch-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: 2.125rem;
+    padding: 0 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--color-stone-ink);
+    text-decoration: none;
+    user-select: none;
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .lang-switch-item.is-active {
+    background-color: var(--color-oxblood-wash);
+    border-color: var(--color-oxblood-border);
+    color: var(--color-bone-ink);
+  }
+
+  .lang-switch-divider {
+    width: 1px;
+    height: 0.75rem;
+    margin: 0 0.125rem;
+    background-color: rgba(243, 239, 234, 0.14);
+    flex-shrink: 0;
+  }
+
+  .lang-switch-link:active {
+    transform: scale(0.96);
+  }
+
+  .lang-switch-drawer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-slate-hairline);
+    background-color: var(--color-obsidian-canvas);
+  }
+
+  .lang-switch-drawer-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-stone-ink);
+    text-decoration: none;
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-expo);
+  }
+
+  .lang-switch-drawer-item.is-active {
+    background-color: var(--color-oxblood-wash);
+    border-color: var(--color-oxblood-border);
+    color: var(--color-bone-ink);
+  }
+}
+
+/* Cross-Document View Transitions for smooth locale switching (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -418,6 +519,11 @@
     border-color: rgba(243, 239, 234, 0.48);
     background-color: rgba(243, 239, 234, 0.08);
   }
+
+  .lang-switch-link:hover {
+    color: var(--color-bone-ink);
+    background-color: rgba(243, 239, 234, 0.08);
+  }
 }
 
 .btn-dl-icon {
@@ -430,7 +536,8 @@
 
   .btn-hero-primary:active,
   .btn-hero-secondary:active,
-  .btn-header-cv:active {
+  .btn-header-cv:active,
+  .lang-switch-link:active {
     transform: none;
   }
 

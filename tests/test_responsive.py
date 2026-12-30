@@ -58,13 +58,16 @@ def has_ancestor(node: dict, tag: str, node_id: str | None = None) -> bool:
     return False
 
 
-def test_html_and_metadata(index_path: str) -> None:
+def test_html_and_metadata(index_path: str, expected_lang: str = "es") -> None:
     print("=" * 68)
-    print("1. ESTRUCTURA HTML5, METADATOS SEO Y ACCESIBILIDAD")
+    print(f"1. ESTRUCTURA HTML5, METADATOS SEO Y ACCESIBILIDAD ({index_path})")
     print("=" * 68)
 
     with open(index_path, "r", encoding="utf-8") as f:
         html = f.read()
+
+    base_dir = os.path.dirname(index_path)
+    expected_prefix = "../" if base_dir else ""
 
     dom = DOMCollector()
     dom.feed(html)
@@ -76,37 +79,46 @@ def test_html_and_metadata(index_path: str) -> None:
 
     # 1.1 Viewport & lang
     html_nodes = [e for e in els if e["tag"] == "html"]
-    assert html_nodes and html_nodes[0]["attrs"].get("lang") == "es", "FAIL: <html lang='es'> faltante"
+    assert html_nodes and html_nodes[0]["attrs"].get("lang") == expected_lang, f"FAIL: <html lang='{expected_lang}'> faltante"
     viewports = [e for e in els if e["tag"] == "meta" and e["attrs"].get("name") == "viewport"]
     assert viewports, "FAIL: meta viewport no encontrado"
     vp_content = viewports[0]["attrs"].get("content", "")
     for token in ("width=device-width", "initial-scale=1.0", "viewport-fit=cover"):
         assert token in vp_content, f"FAIL: '{token}' faltante en meta viewport"
     assert "user-scalable=no" not in vp_content, "FAIL: user-scalable=no deshabilita zoom"
-    print(" [PASS] Viewport y lang='es' correctos.")
+    print(f" [PASS] Viewport y lang='{expected_lang}' correctos.")
 
     # 1.2 No legacy CDNs
     assert "cdn.tailwindcss.com" not in html, "FAIL: cdn.tailwindcss.com sigue presente"
     assert "font-awesome" not in html, "FAIL: FontAwesome CDN sigue presente"
     assert "devicon" not in html, "FAIL: Devicon CDN sigue presente"
+    expected_css = f"{expected_prefix}css/app.css"
     assert any(
         e["tag"] == "link"
         and e["attrs"].get("rel") == "stylesheet"
-        and e["attrs"].get("href", "").split("?", 1)[0] == "css/app.css"
+        and e["attrs"].get("href", "").split("?", 1)[0] == expected_css
         for e in els
-    ), "FAIL: falta <link rel='stylesheet' href='css/app.css'>"
-    print(" [PASS] Sin Play CDN ni icon-fonts externos; usa css/app.css compilado.")
+    ), f"FAIL: falta <link rel='stylesheet' href='{expected_css}'>"
+    print(f" [PASS] Sin Play CDN ni icon-fonts externos; usa {expected_css} compilado.")
 
-    # 1.3 SEO, Open Graph, Twitter Cards & JSON-LD
+    # 1.3 SEO, Open Graph, Twitter Cards, hreflang & JSON-LD
     assert any(e["tag"] == "link" and e["attrs"].get("rel") == "canonical" for e in els), "FAIL: falta canonical"
-    for prop in ("og:title", "og:description", "og:image", "og:url", "og:type"):
+    hreflangs = {
+        e["attrs"].get("hreflang"): e["attrs"].get("href")
+        for e in els
+        if e["tag"] == "link" and e["attrs"].get("rel") == "alternate" and "hreflang" in e["attrs"]
+    }
+    assert hreflangs.get("es") == "https://whoamijason.com/", "FAIL: hreflang='es' incorrecto"
+    assert hreflangs.get("en") == "https://whoamijason.com/en", "FAIL: hreflang='en' incorrecto"
+    assert hreflangs.get("x-default") == "https://whoamijason.com/", "FAIL: hreflang='x-default' incorrecto"
+    for prop in ("og:title", "og:description", "og:image", "og:url", "og:type", "og:locale", "og:locale:alternate"):
         assert any(e["tag"] == "meta" and e["attrs"].get("property") == prop for e in els), f"FAIL: falta {prop}"
     assert any(e["tag"] == "meta" and e["attrs"].get("name") == "twitter:card" for e in els), "FAIL: falta twitter:card"
     ld_scripts = [e for e in els if e["tag"] == "script" and e["attrs"].get("type") == "application/ld+json"]
     assert ld_scripts, "FAIL: falta JSON-LD"
     parsed_ld = json.loads(ld_scripts[0]["text"])
     assert parsed_ld.get("@type") == "Person", "FAIL: JSON-LD debe declarar @type Person"
-    print(" [PASS] Metadatos canonical, Open Graph, Twitter Card y JSON-LD válidos.")
+    print(" [PASS] Metadatos canonical, hreflang, Open Graph, Twitter Card y JSON-LD válidos.")
 
     # 1.4 Landmarks, Header Navigation, Overflow Guards & Anchor Targets
     for landmark in ("header", "main", "footer"):
@@ -262,7 +274,7 @@ def test_html_and_metadata(index_path: str) -> None:
     # 1.9 Portrait relocated to Profile & Experience + Images verification
     images = [e for e in els if e["tag"] == "img"]
     assert len(images) >= 20, f"FAIL: pocas imágenes detectadas ({len(images)})"
-    portrait_imgs = [e for e in images if e["attrs"].get("src") == "img/jason.webp"]
+    portrait_imgs = [e for e in images if e["attrs"].get("src", "").endswith("img/jason.webp")]
     assert portrait_imgs and has_ancestor(portrait_imgs[0], "section", "experiencia"), (
         "FAIL: el retrato img/jason.webp debe vivir dentro de section#experiencia"
     )
@@ -307,7 +319,8 @@ def test_html_and_metadata(index_path: str) -> None:
     )
     for img in images:
         src = img["attrs"].get("src", "")
-        assert src and os.path.exists(src), f"FAIL: recurso de imagen inexistente: {src}"
+        resolved_src = os.path.normpath(os.path.join(base_dir, src)) if base_dir else src
+        assert src and os.path.exists(resolved_src), f"FAIL: recurso de imagen inexistente: {src} (resuelto: {resolved_src})"
         assert img["attrs"].get("alt"), f"FAIL: falta alt descriptivo en {src}"
         assert img["attrs"].get("width") and img["attrs"].get("height"), f"FAIL: faltan width/height en {src}"
     print(f" [PASS] {len(images)} imágenes verificadas y retrato confirmado en #experiencia.")
@@ -357,6 +370,8 @@ def test_css_and_js(input_css_path: str, compiled_css_path: str, js_path: str, g
         ".site-header",
         ".btn-hero-primary",
         ".btn-hero-secondary",
+        ".lang-switch",
+        "@view-transition",
         ".capabilities-stage",
         ".cap-mobile-hud",
         ".cap-mobile-progress-fill",
@@ -420,7 +435,8 @@ if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     os.chdir(root)
     try:
-        test_html_and_metadata("index.html")
+        test_html_and_metadata("index.html", expected_lang="es")
+        test_html_and_metadata("en/index.html", expected_lang="en")
         test_css_and_js("css/input.css", "css/app.css", "js/main.js", "js/globe.js")
         print("\n✅ TODAS LAS PRUEBAS ESTRUCTURALES, DE ACCESIBILIDAD Y RENDIMIENTO PASARON.")
     except AssertionError as exc:
